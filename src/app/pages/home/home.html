@@ -1,0 +1,252 @@
+<div class="storefront" id="top">
+  <div class="utility-bar">
+    <span>Botanical inspiration for everyday living</span>
+    <a href="mailto:info@wellnessvatika.com">info&#64;wellnessvatika.com</a>
+  </div>
+
+  <div class="brand-header">
+    <a class="public-wordmark" routerLink="/" aria-label="Wellness Vatika home">Wellness Vatika</a>
+  </div>
+
+  <header class="site-header">
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#top">Home</a>
+      <a href="#our-way">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="login-button" routerLink="/login">Log in</a>
+      <a class="register-button" href="#contact">Register</a>
+    </div>
+  </header>
+
+  <main>
+    @let slide = currentSlide();
+    <section class="hero-carousel" aria-label="Featured Wellness Vatika highlights">
+      <div
+        class="hero"
+        [class.hero-slide-one]="slide.id === 1"
+        [class.hero-slide-two]="slide.id === 2"
+        [class.hero-slide-three]="slide.id === 3"
+      >
+        <div class="hero-copy">
+          <p class="eyebrow">{{ slide.eyebrow }}</p>
+          <h1>{{ slide.firstLine }}<br /><em>{{ slide.secondLine }}</em></h1>
+          <p class="hero-description">{{ slide.description }}</p>
+          <a class="button button-hero" href="#ranges">Explore products <span aria-hidden="true">↘</span></a>
+        </div>
+
+        <div
+          class="hero-art"
+          [class.hero-art-one]="slide.id === 1"
+          [class.hero-art-two]="slide.id === 2"
+          [class.hero-art-three]="slide.id === 3"
+          role="img"
+          [attr.aria-label]="slide.imageDescription"
+        >
+          <span class="art-orbit orbit-a" aria-hidden="true"></span>
+          <span class="art-orbit orbit-b" aria-hidden="true"></span>
+          <span class="art-leaf leaf-a" aria-hidden="true"></span>
+          <span class="art-leaf leaf-b" aria-hidden="true"></span>
+
+          @if (slide.id === 2) {
+            <div class="gift-scene">
+              <span class="gift-box gift-box-one"></span>
+              <span class="gift-box gift-box-two"></span>
+              <span class="gift-ribbon"></span>
+              <span class="gift-bottle gift-bottle-one"></span>
+              <span class="gift-bottle gift-bottle-two"></span>
+              <span class="gift-bottle gift-bottle-three"></span>
+            </div>
+          } @else {
+            <div class="bottle-scene">
+              <span class="scene-jar jar-one"><i></i><b>VĀTIKA</b></span>
+              <span class="scene-jar jar-two"><i></i><b>HERBAL<br />BLEND</b></span>
+              <span class="scene-bottle bottle-one"><i></i><b>BOTANICAL<br />OIL</b></span>
+              <span class="scene-bottle bottle-two"><i></i><b>DAILY<br />RITUAL</b></span>
+              <span class="scene-leaf scene-leaf-one" aria-hidden="true"></span>
+              <span class="scene-leaf scene-leaf-two" aria-hidden="true"></span>
+            </div>
+          }
+
+          <span class="hero-stamp">{{ slide.badge }}</span>
+          <span class="art-caption">WELLNESS VATIKA <i aria-hidden="true">✳</i></span>
+        </div>
+
+        <div class="carousel-controls" aria-label="Carousel controls">
+          <button type="button" class="carousel-arrow" aria-label="Previous slide" (click)="previousSlide()">←</button>
+          @for (item of slides; track item.id; let index = $index) {
+            <button
+              type="button"
+              class="carousel-dot"
+              [class.carousel-dot-active]="currentSlideIndex() === index"
+              [attr.aria-label]="'Show slide ' + (index + 1)"
+              [attr.aria-pressed]="currentSlideIndex() === index"
+              (click)="selectSlide(index)"
+            ></button>
+          }
+          <button type="button" class="carousel-arrow" aria-label="Next slide" (click)="nextSlide()">→</button>
+          <button
+            type="button"
+            class="carousel-pause"
+            [attr.aria-label]="autoplayPaused() ? 'Resume automatic slides' : 'Pause automatic slides'"
+            (click)="toggleAutoplay()"
+          >{{ autoplayPaused() ? 'Play' : 'Pause' }}</button>
+        </div>
+        <span class="slide-count">0{{ currentSlideIndex() + 1 }} <i>/</i> 03</span>
+      </div>
+    </section>
+
+    <section class="intro-section" id="our-way">
+      <p class="section-kicker">ROOTED IN AYURVEDA, MADE FOR MODERN WELLNESS</p>
+      <h2>Time-honoured herbal wisdom<br />for <em>modern daily routines.</em></h2>
+      <p class="intro-copy">
+        Wellness Vatika brings together a considered range of herbal blends, juices, powders, and
+        everyday essentials — inspired by familiar botanicals and made for your own rhythm.
+      </p>
+      <div class="intro-points">
+        <span><i aria-hidden="true">✓</i> Made with familiar botanicals</span>
+        <span><i aria-hidden="true">✓</i> Thoughtful, simple ingredients</span>
+        <span><i aria-hidden="true">✓</i> Prepared with care</span>
+      </div>
+      <div class="herb-banner" role="img" aria-label="Illustrated arrangement of herbs and spices">
+        <span class="spice-bowl spice-bowl-one">✳</span>
+        <span class="spice-bowl spice-bowl-two">✦</span>
+        <span class="spice-bowl spice-bowl-three">✿</span>
+        <span class="herb-sprig herb-sprig-one"></span>
+        <span class="herb-sprig herb-sprig-two"></span>
+      </div>
+    </section>
+
+    <section class="ranges-section" id="ranges">
+      <div class="section-container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">OUR PRODUCT RANGES</p>
+            <h2>Four ranges, one natural <em>philosophy.</em></h2>
+          </div>
+          <a class="outline-link" href="#ranges">Explore the collection <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="range-grid">
+          @for (range of productRanges; track range.category) {
+            <article class="range-card">
+              <div class="range-art" [class]="'range-art range-art-' + range.style" aria-hidden="true">
+                <span>{{ range.icon }}</span>
+                <i class="range-orbit"></i>
+              </div>
+              <p class="range-category">{{ range.category }}</p>
+              <h3>{{ range.name }}</h3>
+              <p class="range-description">{{ range.description }}</p>
+            </article>
+          }
+        </div>
+        <p class="sample-note">Product range names and descriptions are sample content for this UI preview.</p>
+      </div>
+    </section>
+
+    <section class="philosophy-section">
+      <div class="section-container philosophy-layout">
+        <div class="seedling-art" role="img" aria-label="Illustration of small seedlings growing in soil">
+          <span class="seedling-pot pot-one"><i></i></span>
+          <span class="seedling-pot pot-two"><i></i></span>
+          <span class="seedling-pot pot-three"><i></i></span>
+          <span class="seedling-leaf seed-leaf-one"></span>
+          <span class="seedling-leaf seed-leaf-two"></span>
+          <span class="seedling-leaf seed-leaf-three"></span>
+          <span class="seedling-leaf seed-leaf-four"></span>
+        </div>
+        <div class="philosophy-copy">
+          <p class="section-kicker">OUR NATURAL PHILOSOPHY</p>
+          <h2>Trust that grows<br /><em>batch by batch.</em></h2>
+          <p>We believe good routines begin with care — from the ingredients we choose to the way we share them with you.</p>
+          <ul>
+            <li><span>✓</span><div><strong>Thoughtful ingredients</strong><small>Familiar botanicals chosen with intention.</small></div></li>
+            <li><span>✓</span><div><strong>Care at every step</strong><small>Considered preparation, from blend to bottle.</small></div></li>
+            <li><span>✓</span><div><strong>Clear, simple choices</strong><small>Everyday wellness, without the fuss.</small></div></li>
+          </ul>
+          <a class="text-link" href="#ingredients">Discover our approach <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ingredients-section" id="ingredients">
+      <div class="section-container ingredients-layout">
+        <div class="ingredient-art" role="img" aria-label="Illustration of a botanical oil jar with leafy stems">
+          <span class="ingredient-vase"><i></i><b>ROOTED<br />IN CARE</b></span>
+          <span class="ingredient-stem stem-one"></span>
+          <span class="ingredient-stem stem-two"></span>
+          <span class="ingredient-leaf ingredient-leaf-one"></span>
+          <span class="ingredient-leaf ingredient-leaf-two"></span>
+          <span class="ingredient-leaf ingredient-leaf-three"></span>
+        </div>
+        <div class="ingredients-copy">
+          <p class="section-kicker">INGREDIENTS WE TRUST</p>
+          <h2>Herbs chosen with care<br />and <em>patience.</em></h2>
+          <p>We work with familiar ingredients and keep their stories close to the products we make.</p>
+          <div class="ingredient-grid">
+            @for (ingredient of ingredients; track ingredient.name) {
+              <article class="ingredient-card">
+                <span aria-hidden="true">{{ ingredient.icon }}</span>
+                <div><h3>{{ ingredient.name }}</h3><p>{{ ingredient.note }}</p></div>
+              </article>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq">
+      <div class="faq-container">
+        <p class="section-kicker">A FEW THINGS YOU MAY BE WONDERING</p>
+        <h2>Frequently asked <em>questions.</em></h2>
+        <div class="faq-list">
+          <details open>
+            <summary>Are Wellness Vatika products herbal?</summary>
+            <p>Our range is inspired by herbs and familiar botanicals. Please check each product label for its specific ingredients.</p>
+          </details>
+          <details>
+            <summary>Can these products treat a medical condition?</summary>
+            <p>No. These products are not a substitute for medical advice or treatment. Please speak with a qualified healthcare professional about health concerns.</p>
+          </details>
+          <details>
+            <summary>Do I need to become a member to browse?</summary>
+            <p>No. You can explore the public site without signing in. Member features are available from the Log in link.</p>
+          </details>
+          <details>
+            <summary>How can I learn about membership?</summary>
+            <p>Use the contact details below and our team can help you with the next steps.</p>
+          </details>
+          <details>
+            <summary>Where can I find product-specific information?</summary>
+            <p>Refer to the product packaging and its ingredient information. Product details on this preview site are sample content.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+      <div class="contact-card">
+        <div class="contact-copy">
+          <p class="section-kicker">LET'S COLLABORATE</p>
+          <h2>Ready to move forward<br />with Wellness Vatika?</h2>
+          <p>Get in touch to ask about our products or the next steps for membership.</p>
+          <a class="contact-button" href="mailto:info@wellnessvatika.com">Contact us <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="contact-details">
+          <span>EMAIL</span>
+          <a href="mailto:info@wellnessvatika.com">info&#64;wellnessvatika.com</a>
+          <span>MEMBER SPACE</span>
+          <a routerLink="/login">Sign in to your account</a>
+          <span>WELLNESS VATIKA</span>
+          <p>Thoughtful botanicals for everyday living.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" routerLink="/">Wellness Vatika</a>
+    <span>Thoughtful care, rooted in nature.</span>
+    <span>© 2026 Wellness Vatika</span>
+  </footer>
+</div>

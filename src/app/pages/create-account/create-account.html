@@ -1,0 +1,83 @@
+<div class="member-app create-account-page">
+  <app-member-sidebar
+    activeLabel="Register New User"
+    [menuOpen]="menuOpen()"
+    (menuOpenChange)="setMenuOpen($event)"
+  />
+
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button
+        class="member-menu-toggle"
+        type="button"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Toggle navigation"
+        (click)="setMenuOpen(!menuOpen())"
+      >☰</button>
+      <h1>Create Account</h1>
+      <a class="registration-back-link" routerLink="/member/dashboard">Back to dashboard</a>
+    </header>
+
+    <main class="member-content-scroll">
+      <div class="create-account-content">
+        <section class="account-form-card">
+          <div class="account-form-heading">
+            <span class="account-form-mark" aria-hidden="true">＋</span>
+            <h2>Register New User</h2>
+            <p>Enter the new member's details below.</p>
+          </div>
+
+          <p class="account-preview-note">
+            This is a UI preview only. Account creation is not connected; do not enter real passwords or personal details.
+          </p>
+
+          <form class="account-form" (submit)="submitForm($event)">
+            <label for="sponsorId">Sponsor ID <span>(Optional)</span></label>
+            <input id="sponsorId" name="sponsorId" type="text" placeholder="Enter sponsor ID" autocomplete="off" />
+
+            <label for="fullName">Full Name</label>
+            <input id="fullName" name="fullName" type="text" placeholder="Enter full name" autocomplete="off" required />
+
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="off" required />
+
+            <label for="password">Password</label>
+            <div class="account-password-field">
+              <input
+                id="password"
+                name="password"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                placeholder="Create a password"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" [attr.aria-label]="passwordVisible() ? 'Hide passwords' : 'Show passwords'" (click)="togglePasswordVisibility()">
+                {{ passwordVisible() ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="account-password-field">
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                [type]="passwordVisible() ? 'text' : 'password'"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" [attr.aria-label]="passwordVisible() ? 'Hide passwords' : 'Show passwords'" (click)="togglePasswordVisibility()">
+                {{ passwordVisible() ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+
+            <p class="account-form-message" aria-live="polite">{{ formMessage() }}</p>
+            <button class="account-submit-button" type="submit">Create Account <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer class="member-footer">© 2026 Wellness Vatika. All rights reserved.</footer>
+  </section>
+</div>

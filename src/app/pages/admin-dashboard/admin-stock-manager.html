@@ -1,0 +1,57 @@
+<div class="admin-page-content">
+  @if (data.loading()) {
+    <div class="admin-state-card" role="status">Loading stock records…</div>
+  } @else if (data.loadError()) {
+    <div class="admin-state-card admin-state-error" role="alert">{{ data.loadError() }}</div>
+  } @else {
+    <header class="admin-page-intro">
+      <div><h1>Stock Manager</h1><p>Review inventory and adjust product quantities.</p></div>
+      <span class="admin-record-count">{{ stockSummary().units }} units in stock</span>
+    </header>
+
+    <section class="admin-stock-summary-grid" aria-label="Inventory summary">
+      <article><span>Total products</span><strong>{{ stockSummary().totalProducts }}</strong></article>
+      <article><span>Out of stock</span><strong class="stock-summary-red">{{ stockSummary().outOfStock }}</strong></article>
+      <article><span>Low stock</span><strong class="stock-summary-amber">{{ stockSummary().lowStock }}</strong></article>
+      <article><span>Available units</span><strong>{{ stockSummary().units }}</strong></article>
+    </section>
+
+    @if (feedback()) { <p class="admin-feedback" role="status">{{ feedback() }}</p> }
+
+    <section class="admin-filter-bar admin-stock-toolbar" aria-label="Filter inventory">
+      <label class="admin-table-search">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" aria-label="Search inventory" placeholder="Search products or categories..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+      </label>
+      <select aria-label="Filter by stock level" [ngModel]="stockFilter()" (ngModelChange)="stockFilter.set($event)">
+        <option>All stock</option><option>Out of stock</option><option>Low stock</option><option>In stock</option>
+      </select>
+      <label class="admin-adjustment-field">Quick adjust
+        <input type="number" min="1" step="1" [ngModel]="adjustmentAmount()" (ngModelChange)="adjustmentAmount.set($event)" />
+        <span>units</span>
+      </label>
+    </section>
+
+    <section class="admin-table-panel">
+      <div class="admin-table-scroll">
+        <table class="admin-data-table admin-stock-table">
+          <thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>STOCK LEVEL</th><th>STATUS</th><th>ADJUST</th></tr></thead>
+          <tbody>
+            @for (product of filteredProducts(); track product.id) {
+              <tr>
+                <td><strong>{{ product.name }}</strong><small>SKU WV-{{ product.id.toString().padStart(4, '0') }}</small></td>
+                <td>{{ categoryName(product.categoryId) }}</td>
+                <td><strong class="admin-stock-quantity">{{ product.stock }}</strong><small class="admin-table-subtext">units</small></td>
+                <td><span class="admin-status-pill" [class]="stockClass(product.stock)">{{ stockStatus(product.stock) }}</span></td>
+                <td><div class="admin-stock-controls"><button type="button" [attr.aria-label]="'Decrease ' + product.name + ' stock'" [disabled]="product.stock === 0" (click)="adjust(product, -1)">−</button><button type="button" [attr.aria-label]="'Increase ' + product.name + ' stock'" (click)="adjust(product, 1)">＋</button></div></td>
+              </tr>
+            } @empty {
+              <tr><td class="admin-table-empty" colspan="5">No inventory records match your filter.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="admin-preview-disclaimer">Stock adjustments update the shared sample catalog in this browser session and reset on refresh.</p>
+  }
+</div>

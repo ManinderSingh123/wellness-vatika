@@ -1,0 +1,82 @@
+<div class="admin-page-content">
+  @if (data.loading()) {
+    <div class="admin-state-card" role="status">Loading categories…</div>
+  } @else if (data.loadError()) {
+    <div class="admin-state-card admin-state-error" role="alert">{{ data.loadError() }}</div>
+  } @else {
+    <header class="admin-page-intro">
+      <div><h1>Category Management</h1><p>Organize the products in your catalog.</p></div>
+    </header>
+
+    @if (feedback()) { <p class="admin-feedback" role="status">{{ feedback() }}</p> }
+
+    <section class="admin-category-layout">
+      <article class="admin-table-panel admin-category-table-panel">
+        <div class="admin-filter-bar admin-category-search">
+          <label class="admin-table-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" aria-label="Search categories" placeholder="Search category name or slug..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+          </label>
+          <span class="admin-record-count">{{ filteredCategories().length }} categories</span>
+        </div>
+        <div class="admin-table-scroll">
+          <table class="admin-data-table admin-categories-table">
+            <thead><tr><th>NAME</th><th>SLUG</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+            <tbody>
+              @for (category of filteredCategories(); track category.id) {
+                <tr>
+                  <td><strong>{{ category.name }}</strong><small>{{ parentName(category.parentId) }}</small></td>
+                  <td class="admin-category-slug">{{ category.slug }}</td>
+                  <td><span class="admin-status-pill" [class.status-paid]="category.active" [class.status-cancelled]="!category.active">{{ category.active ? 'Active' : 'Inactive' }}</span></td>
+                  <td><div class="admin-row-actions"><button class="admin-text-button" type="button" (click)="editCategory(category)">Edit</button><button class="admin-delete-button" type="button" (click)="categoryToDelete.set(category)">Delete</button></div></td>
+                </tr>
+              } @empty {
+                <tr><td class="admin-table-empty" colspan="4">No categories match your search.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <form class="admin-panel admin-category-form" (ngSubmit)="saveCategory()">
+        <h2>{{ editingCategoryId() === null ? 'Create Category' : 'Edit Category' }}</h2>
+        <label class="admin-form-field">Name
+          <input name="name" [ngModel]="categoryForm.name" (ngModelChange)="setCategoryName($event)" placeholder="Enter category name" required />
+        </label>
+        <label class="admin-form-field">Slug
+          <input name="slug" [(ngModel)]="categoryForm.slug" placeholder="category-slug" required />
+        </label>
+        <label class="admin-form-field">Parent Category
+          <select name="parentId" [(ngModel)]="categoryForm.parentId">
+            <option [ngValue]="null">None (Top Level)</option>
+            @for (category of data.categories(); track category.id) {
+              @if (category.id !== editingCategoryId()) {
+                <option [ngValue]="category.id">{{ category.name }}</option>
+              }
+            }
+          </select>
+        </label>
+        <label class="admin-form-field">Description
+          <textarea name="description" rows="4" [(ngModel)]="categoryForm.description" placeholder="Add a short description..."></textarea>
+        </label>
+        <label class="admin-checkbox-field"><input name="active" type="checkbox" [(ngModel)]="categoryForm.active" /><span>Active</span></label>
+        <div class="admin-category-form-actions">
+          @if (editingCategoryId() !== null) {
+            <button class="admin-outline-button" type="button" (click)="resetForm()">Cancel edit</button>
+          }
+          <button class="admin-primary-button" type="submit">{{ editingCategoryId() === null ? 'Save Category' : 'Update Category' }}</button>
+        </div>
+      </form>
+    </section>
+    <p class="admin-preview-disclaimer">Categories and descriptions are mock data. Changes are temporary and reset on refresh.</p>
+  }
+</div>
+
+@if (categoryToDelete(); as category) {
+  <div class="admin-modal-backdrop" (click)="categoryToDelete.set(null)">
+    <section class="admin-modal-card admin-confirm-card" role="dialog" aria-modal="true" aria-labelledby="delete-category-title" (click)="$event.stopPropagation()">
+      <div class="admin-modal-heading"><div><h2 id="delete-category-title">Delete category?</h2><p>{{ category.name }} will be removed if no products use it.</p></div></div>
+      <div class="admin-modal-actions"><button class="admin-outline-button" type="button" (click)="categoryToDelete.set(null)">Cancel</button><button class="admin-danger-button" type="button" (click)="deleteCategory()">Delete category</button></div>
+    </section>
+  </div>
+}

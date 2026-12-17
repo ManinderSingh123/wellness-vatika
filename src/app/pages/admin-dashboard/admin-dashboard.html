@@ -1,0 +1,107 @@
+<div class="admin-dashboard-content">
+  @if (data.loading()) {
+    <div class="admin-state-card" role="status">Loading dashboard data…</div>
+  } @else if (data.loadError()) {
+    <div class="admin-state-card admin-state-error" role="alert">{{ data.loadError() }}</div>
+  } @else if (data.dashboard(); as dashboard) {
+    <section class="admin-welcome">
+      <div>
+        <p class="admin-date-label">WEDNESDAY, DECEMBER 16</p>
+        <h1>Good morning, wellness <span aria-hidden="true">✦</span></h1>
+        <p>Here's what's happening with your business today.</p>
+      </div>
+      <span class="admin-period-badge">Last 30 days</span>
+    </section>
+
+    <section class="admin-primary-grid" aria-label="Business overview">
+      <article class="admin-panel admin-chart-panel">
+        <div class="admin-panel-heading">
+          <div><h2>Business overview</h2><p>Performance over the last 30 days</p></div>
+          <div class="admin-chart-tabs" aria-label="Choose dashboard metric">
+            <button type="button" [class.admin-chart-tab-active]="selectedMetric() === 'Sales'" (click)="selectMetric('Sales')">Sales</button>
+            <button type="button" [class.admin-chart-tab-active]="selectedMetric() === 'Joinings'" (click)="selectMetric('Joinings')">Joinings</button>
+            <button type="button" [class.admin-chart-tab-active]="selectedMetric() === 'Payouts'" (click)="selectMetric('Payouts')">Payouts</button>
+          </div>
+        </div>
+        <div class="admin-chart-summary">
+          <strong>{{ formatMetricValue(getMetricValue(dashboard)) }}</strong>
+          @if (selectedMetric() === 'Sales') {
+            <span class="admin-trend-badge">↗ {{ dashboard.salesGrowthPercent }}%</span>
+            <small>vs. previous period</small>
+          }
+        </div>
+        <div class="admin-chart-legend"><i aria-hidden="true"></i> {{ selectedMetric() }} trend</div>
+        <div class="admin-chart-wrap" role="img" [attr.aria-label]="selectedMetric() + ' trend chart'">
+          <div class="admin-chart-y-labels"><span>High</span><span>Mid</span><span>Low</span></div>
+          <div class="admin-chart-bars">
+            @for (point of getSeries(dashboard); track point.label) {
+              <div class="admin-chart-bar-column">
+                <span class="admin-chart-bar-value">{{ selectedMetric() === 'Joinings' ? point.amount : formatCurrency(point.amount) }}</span>
+                <span class="admin-chart-bar" [style.height.%]="barHeight(point.amount, getSeries(dashboard))"></span>
+                <small>{{ point.label }}</small>
+              </div>
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="admin-panel admin-highlights-panel">
+        <div class="admin-panel-heading"><div><h2>Highlights</h2><p>Key business indicators</p></div></div>
+        <div class="admin-highlight-list">
+          <div class="admin-highlight-item">
+            <span class="admin-highlight-icon highlight-members">♙</span>
+            <span class="admin-highlight-copy"><small>Total members</small><strong>{{ dashboard.totalMembers }}</strong></span>
+            <span class="admin-highlight-change">+{{ dashboard.newMembersThisWeek }} this week</span>
+          </div>
+          <div class="admin-highlight-item">
+            <span class="admin-highlight-icon highlight-payouts">₹</span>
+            <span class="admin-highlight-copy"><small>Payouts processed</small><strong>{{ formatCurrency(dashboard.payoutsProcessed) }}</strong></span>
+            <span class="admin-highlight-change">{{ dashboard.payoutTransfers }} transfers</span>
+          </div>
+          <div class="admin-highlight-item">
+            <span class="admin-highlight-icon highlight-withdrawals">↗</span>
+            <span class="admin-highlight-copy"><small>Pending withdrawals</small><strong>{{ formatCurrency(dashboard.pendingWithdrawals) }}</strong></span>
+            <span class="admin-highlight-change">{{ dashboard.pendingWithdrawals === 0 ? 'All clear' : 'Review needed' }}</span>
+          </div>
+          <div class="admin-highlight-item">
+            <span class="admin-highlight-icon highlight-sales">▥</span>
+            <span class="admin-highlight-copy"><small>Total sales</small><strong>{{ formatCurrency(dashboard.totalSales) }}</strong></span>
+            <span class="admin-highlight-change">All packages</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="admin-stat-grid" aria-label="Business metrics">
+      <article class="admin-stat-card"><div class="admin-stat-top"><span>New members</span><span class="admin-stat-icon">♙</span></div><strong>{{ dashboard.newMembersThisWeek }}</strong><p><span>+{{ dashboard.newMembersThisWeek }}</span> this week</p><div class="admin-sparkline sparkline-green" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="admin-stat-card"><div class="admin-stat-top"><span>Active members</span><span class="admin-stat-icon">◉</span></div><strong>{{ dashboard.activeMembers }}</strong><p><span>{{ dashboard.totalMembers }}</span> total members</p><div class="admin-sparkline sparkline-blue" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="admin-stat-card"><div class="admin-stat-top"><span>Average order value</span><span class="admin-stat-icon">₹</span></div><strong>{{ formatCurrency(dashboard.averageOrderValue) }}</strong><p><span>INR</span> across sample orders</p><div class="admin-sparkline sparkline-violet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="admin-stat-card"><div class="admin-stat-top"><span>Best sales day</span><span class="admin-stat-icon">✦</span></div><strong>{{ dashboard.bestSalesDay }}</strong><p><span>{{ formatCurrency(dashboard.bestSalesDayTotal) }}</span> sales</p><div class="admin-sparkline sparkline-gold" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+    </section>
+
+    <section class="admin-bottom-grid">
+      <article class="admin-panel admin-action-panel">
+        <div class="admin-panel-heading"><div><h2>Needs your action</h2><p>Items that may need your attention</p></div><span class="admin-notification-count">{{ pendingOrderCount() }}</span></div>
+        @if (pendingOrderCount() > 0) {
+          <div class="admin-pending-order">
+            <span class="admin-empty-icon">!</span>
+            <span><strong>{{ pendingOrderCount() }} order awaiting review</strong><small>Check the order status and payment.</small></span>
+            <a routerLink="/admin/ecommerce/orders">Review →</a>
+          </div>
+        } @else {
+          <div class="admin-empty-state"><span class="admin-empty-icon">✓</span><strong>You're all caught up</strong><p>No pending sample orders.</p></div>
+        }
+      </article>
+      <article class="admin-panel admin-inbox-panel">
+        <div class="admin-panel-heading"><div><h2>Quick links</h2><p>Manage your store</p></div></div>
+        <div class="admin-quick-links">
+          <a routerLink="/admin/ecommerce/products">Product catalog <span>→</span></a>
+          <a routerLink="/admin/ecommerce/stock">Stock manager <span>→</span></a>
+          <a routerLink="/admin/ecommerce/categories">Categories <span>→</span></a>
+        </div>
+      </article>
+    </section>
+
+    <p class="admin-preview-disclaimer">INR sample data loaded from JSON. Changes made in this preview are temporary and reset on refresh.</p>
+  }
+</div>

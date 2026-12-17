@@ -1,0 +1,41 @@
+@use './app/pages/home/home';
+@use './app/pages/member-dashboard/member-dashboard';
+@use './app/pages/create-account/create-account';
+@use './app/pages/admin-dashboard/admin-dashboard';
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f7f5ef;
+  color: #173d3a;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #b46a4e;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #d7e4d7;
+  color: #173d3a;
+}

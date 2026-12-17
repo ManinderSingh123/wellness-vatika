@@ -1,0 +1,59 @@
+<aside class="member-sidebar" id="profile" [class.member-sidebar-open]="menuOpen">
+  <a class="member-brand" routerLink="/" aria-label="Wellness Vatika public site" (click)="closeMenu()">
+    <span class="member-brand-name">Wellness Vatika</span>
+  </a>
+
+  <div class="member-identity">
+    <span class="member-logo">WE</span>
+    <span><strong>wellness vatika</strong><small>1000</small></span>
+  </div>
+
+  <nav class="member-navigation" aria-label="Member navigation">
+    @for (item of navigationItems; track item.label) {
+      @if (item.children) {
+        <button
+          class="member-nav-link"
+          type="button"
+          [attr.aria-expanded]="expandedMenu() === item.label"
+          (click)="toggleExpandedMenu(item.label)"
+        >
+          <span class="member-nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+          <span class="nav-chevron" [class.chevron-open]="expandedMenu() === item.label" aria-hidden="true">⌄</span>
+        </button>
+        @if (expandedMenu() === item.label) {
+          <div class="member-subnavigation">
+            @for (child of item.children; track child.label) {
+              <a [href]="child.href" (click)="closeMenu()">{{ child.label }}</a>
+            }
+          </div>
+        }
+      } @else if (item.route) {
+        <a
+          class="member-nav-link"
+          [class.member-nav-active]="activeLabel === item.label"
+          [routerLink]="item.route"
+          (click)="closeMenu()"
+        >
+          <span class="member-nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      } @else {
+        <a class="member-nav-link" [href]="item.href" (click)="closeMenu()">
+          <span class="member-nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    }
+  </nav>
+
+  <div class="member-sidebar-status"><span>Active Member</span><i aria-hidden="true"></i></div>
+</aside>
+
+<button
+  class="member-scrim"
+  [class.member-scrim-visible]="menuOpen"
+  type="button"
+  aria-label="Close navigation"
+  (click)="closeMenu()"
+></button>

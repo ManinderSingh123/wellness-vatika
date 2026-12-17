@@ -1,0 +1,55 @@
+<main class="login-page">
+  <section class="login-story">
+    <a class="wordmark" routerLink="/" aria-label="Wellness Vatika home">
+      <span class="brand-mark" aria-hidden="true">v.</span>
+      <span>wellness<span class="wordmark-accent">vatika</span><small>GROW WELL. LIVE WELL.</small></span>
+    </a>
+    <a class="back-link" routerLink="/"><span aria-hidden="true">←</span> Back to the garden</a>
+
+    <div class="story-copy">
+      <p class="eyebrow">YOUR SPACE, YOUR PACE</p>
+      <h1>A good thing<br />to <em>come back to.</em></h1>
+      <p>Find your people, follow your progress, and keep growing at a pace that feels like yours.</p>
+      <div class="story-decoration" aria-hidden="true">
+        <span class="story-orbit orbit-one"></span>
+        <span class="story-orbit orbit-two"></span>
+        <span class="story-leaf">✳</span>
+        <span class="story-label">GROW<br />TOGETHER</span>
+      </div>
+    </div>
+    <span class="story-footer">A little space to grow, every day.</span>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="mobile-brand">
+        <a class="wordmark" routerLink="/" aria-label="Wellness Vatika home">
+          <span class="brand-mark" aria-hidden="true">v.</span>
+          <span>wellness<span class="wordmark-accent">vatika</span><small>GROW WELL. LIVE WELL.</small></span>
+        </a>
+      </div>
+      <p class="eyebrow">MEMBER SPACE</p>
+      <h2>Welcome back.</h2>
+      <p class="login-intro">Sign in to pick up where you left off.</p>
+
+      <form (submit)="openMemberPreview($event)">
+        <label for="member-id">Member ID or username</label>
+        <input id="member-id" name="memberId" autocomplete="username" placeholder="e.g. your member ID" required />
+
+        <div class="password-label">
+          <label for="password">Password</label>
+          <a href="#preview-note">Forgot password?</a>
+        </div>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+
+        <button class="sign-in-button" type="submit">Continue to member space <span aria-hidden="true">→</span></button>
+      </form>
+
+      <p class="preview-note" id="preview-note">
+        <span aria-hidden="true">ⓘ</span>
+        UI preview only — authentication and password recovery are not connected. Do not enter a real password.
+      </p>
+      <p class="help-note">New to Wellness Vatika? <a routerLink="/">Explore the public site</a></p>
+    </div>
+  </section>
+</main>

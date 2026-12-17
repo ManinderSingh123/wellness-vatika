@@ -1,0 +1,92 @@
+<div class="admin-page-content">
+  @if (data.loading()) {
+    <div class="admin-state-card" role="status">Loading products…</div>
+  } @else if (data.loadError()) {
+    <div class="admin-state-card admin-state-error" role="alert">{{ data.loadError() }}</div>
+  } @else {
+    <header class="admin-page-intro admin-products-intro">
+      <div><h1>Product Catalog</h1><p>Manage your e-commerce products, prices, and stock.</p></div>
+      <button class="admin-primary-button" type="button" (click)="openNewProduct()">＋ Add Product</button>
+    </header>
+
+    @if (feedback()) {
+      <p class="admin-feedback" role="status">{{ feedback() }}</p>
+    }
+
+    <section class="admin-filter-bar admin-product-filter">
+      <label class="admin-table-search">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" aria-label="Search products" placeholder="Search by name or category..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+      </label>
+      <span class="admin-record-count">{{ filteredProducts().length }} products</span>
+    </section>
+
+    <section class="admin-table-panel">
+      <div class="admin-table-scroll">
+        <table class="admin-data-table admin-products-table">
+          <thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE / STOCK</th><th>STATUS</th><th>ACTION</th></tr></thead>
+          <tbody>
+            @for (product of filteredProducts(); track product.id) {
+              <tr>
+                <td><div class="admin-product-cell"><span class="admin-product-thumb" aria-hidden="true">{{ product.name.charAt(0) }}</span><span><strong>{{ product.name }}</strong><small>Type: {{ product.type }}</small></span></div></td>
+                <td>{{ categoryName(product.categoryId) }}</td>
+                <td><strong class="admin-money-cell">{{ formatCurrency(product.price) }}</strong><small class="admin-table-subtext">Stock: {{ product.stock }}</small></td>
+                <td><span class="admin-status-pill" [class.status-paid]="product.status === 'Active'" [class.status-cancelled]="product.status === 'Inactive'">{{ product.status }}</span></td>
+                <td><div class="admin-row-actions"><button class="admin-text-button" type="button" (click)="editProduct(product)">Edit</button><button class="admin-delete-button" type="button" (click)="productToDelete.set(product)">Delete</button></div></td>
+              </tr>
+            } @empty {
+              <tr><td class="admin-table-empty" colspan="5">No products match your search.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="admin-preview-disclaimer">Prices are sample Indian Rupee values. Catalog changes are temporary and reset on refresh.</p>
+  }
+</div>
+
+@if (productFormOpen()) {
+  <div class="admin-modal-backdrop" (click)="productFormOpen.set(false)">
+    <form class="admin-modal-card" (ngSubmit)="saveProduct()" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" (click)="$event.stopPropagation()">
+      <div class="admin-modal-heading">
+        <div><h2 id="product-modal-title">{{ editingProductId() === null ? 'Add Product' : 'Edit Product' }}</h2><p>Update the sample product catalog.</p></div>
+        <button class="admin-modal-close" type="button" aria-label="Close dialog" (click)="productFormOpen.set(false)">×</button>
+      </div>
+      <label class="admin-form-field">Product name
+        <input name="name" [(ngModel)]="productForm.name" placeholder="e.g. Kesar Honey - 250 GM" required />
+      </label>
+      <label class="admin-form-field">Category
+        <select name="categoryId" [(ngModel)]="productForm.categoryId" required>
+          @for (category of data.activeCategories(); track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      <div class="admin-form-row">
+        <label class="admin-form-field">Price (₹)
+          <input name="price" type="number" min="0" step="0.01" [(ngModel)]="productForm.price" required />
+        </label>
+        <label class="admin-form-field">Stock quantity
+          <input name="stock" type="number" min="0" step="1" [(ngModel)]="productForm.stock" required />
+        </label>
+      </div>
+      <label class="admin-form-field">Status
+        <select name="status" [(ngModel)]="productForm.status"><option>Active</option><option>Inactive</option></select>
+      </label>
+      @if (feedback()) { <p class="admin-form-error" role="alert">{{ feedback() }}</p> }
+      <div class="admin-modal-actions">
+        <button class="admin-outline-button" type="button" (click)="productFormOpen.set(false)">Cancel</button>
+        <button class="admin-primary-button" type="submit">Save Product</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (productToDelete(); as product) {
+  <div class="admin-modal-backdrop" (click)="productToDelete.set(null)">
+    <section class="admin-modal-card admin-confirm-card" role="dialog" aria-modal="true" aria-labelledby="delete-product-title" (click)="$event.stopPropagation()">
+      <div class="admin-modal-heading"><div><h2 id="delete-product-title">Delete product?</h2><p>{{ product.name }} will be removed from this preview.</p></div></div>
+      <div class="admin-modal-actions"><button class="admin-outline-button" type="button" (click)="productToDelete.set(null)">Cancel</button><button class="admin-danger-button" type="button" (click)="deleteProduct()">Delete product</button></div>
+    </section>
+  </div>
+}

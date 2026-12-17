@@ -1,0 +1,103 @@
+<div class="admin-page-content">
+  @if (data.loading()) {
+    <div class="admin-state-card" role="status">Loading orders…</div>
+  } @else if (data.loadError()) {
+    <div class="admin-state-card admin-state-error" role="alert">{{ data.loadError() }}</div>
+  } @else {
+    <header class="admin-page-intro">
+      <div>
+        <h1>Order Management</h1>
+        <p>Track and manage e-commerce transactions across the network.</p>
+      </div>
+      <span class="admin-record-count">{{ filteredOrders().length }} orders</span>
+    </header>
+
+    <section class="admin-filter-bar" aria-label="Filter orders">
+      <label class="admin-table-search">
+        <span aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          aria-label="Search order, customer, email, mobile or member ID"
+          placeholder="Search Order #, Name, Email, Mobile or Member ID..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+        />
+      </label>
+      <select aria-label="Filter by order status" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+        <option>All Order Status</option>
+        <option>Accepted</option>
+        <option>Pending</option>
+        <option>Cancelled</option>
+      </select>
+      <select aria-label="Filter by payment status" [ngModel]="paymentFilter()" (ngModelChange)="paymentFilter.set($event)">
+        <option>All Payment Status</option>
+        <option>Paid</option>
+        <option>Pending</option>
+      </select>
+    </section>
+
+    <section class="admin-table-panel">
+      <div class="admin-table-scroll">
+        <table class="admin-data-table admin-orders-table">
+          <thead>
+            <tr>
+              <th>ORDER INFO</th>
+              <th>CUSTOMER</th>
+              <th>AMOUNT</th>
+              <th>PAYMENT</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filteredOrders(); track order.id) {
+              <tr>
+                <td><strong>{{ order.id }}</strong><small>{{ formatDate(order.createdAt) }}</small></td>
+                <td><strong>{{ order.customerName }}</strong><small>{{ order.memberId }}</small></td>
+                <td class="admin-money-cell">{{ formatCurrency(order.amount) }}</td>
+                <td><span class="admin-status-pill" [class.status-paid]="order.paymentStatus === 'Paid'" [class.status-pending]="order.paymentStatus === 'Pending'">{{ order.paymentStatus }}</span></td>
+                <td><span class="admin-status-pill" [class.status-accepted]="order.status === 'Accepted'" [class.status-pending]="order.status === 'Pending'" [class.status-cancelled]="order.status === 'Cancelled'">{{ order.status }}</span></td>
+                <td><button class="admin-outline-button" type="button" (click)="manageOrder(order)">Manage</button></td>
+              </tr>
+            } @empty {
+              <tr><td class="admin-table-empty" colspan="6">No orders match your search and filters.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="admin-preview-disclaimer">Demo orders and customer details are mock data. Changes are temporary and reset on refresh.</p>
+  }
+</div>
+
+@if (selectedOrder(); as order) {
+  <div class="admin-modal-backdrop" (click)="selectedOrder.set(null)">
+    <section class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" (click)="$event.stopPropagation()">
+      <div class="admin-modal-heading">
+        <div><h2 id="order-modal-title">Manage order</h2><p>{{ order.id }} · {{ order.customerName }}</p></div>
+        <button class="admin-modal-close" type="button" aria-label="Close dialog" (click)="selectedOrder.set(null)">×</button>
+      </div>
+      <div class="admin-order-details">
+        <div><span>Member ID</span><strong>{{ order.memberId }}</strong></div>
+        <div><span>Email</span><strong>{{ order.email }}</strong></div>
+        <div><span>Mobile</span><strong>{{ order.mobile }}</strong></div>
+        <div><span>Amount</span><strong>{{ formatCurrency(order.amount) }}</strong></div>
+        <div class="order-detail-items"><span>Items</span><strong>{{ order.items }}</strong></div>
+      </div>
+      <label class="admin-form-field">Order status
+        <select [ngModel]="orderStatus()" (ngModelChange)="orderStatus.set($event)">
+          <option>Accepted</option><option>Pending</option><option>Cancelled</option>
+        </select>
+      </label>
+      <label class="admin-form-field">Payment status
+        <select [ngModel]="paymentStatus()" (ngModelChange)="paymentStatus.set($event)">
+          <option>Paid</option><option>Pending</option>
+        </select>
+      </label>
+      <div class="admin-modal-actions">
+        <button class="admin-outline-button" type="button" (click)="selectedOrder.set(null)">Cancel</button>
+        <button class="admin-primary-button" type="button" (click)="saveOrderChanges()">Save changes</button>
+      </div>
+    </section>
+  </div>
+}
