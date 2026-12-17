@@ -59,6 +59,13 @@
         <label class="admin-form-field">Description
           <textarea name="description" rows="4" [(ngModel)]="categoryForm.description" placeholder="Add a short description..."></textarea>
         </label>
+        <label class="admin-form-field">Category image
+          <input name="categoryImage" type="file" accept="image/*" (change)="selectCategoryImage($event)" />
+          <small>Demo uploads are stored in browser preview data.</small>
+        </label>
+        @if (categoryForm.imageUrl) {
+          <img class="admin-form-image-preview" [src]="categoryForm.imageUrl" [alt]="categoryForm.name || 'Category preview'" />
+        }
         <label class="admin-checkbox-field"><input name="active" type="checkbox" [(ngModel)]="categoryForm.active" /><span>Active</span></label>
         <div class="admin-category-form-actions">
           @if (editingCategoryId() !== null) {

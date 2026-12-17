@@ -28,7 +28,11 @@
           <tbody>
             @for (product of filteredProducts(); track product.id) {
               <tr>
-                <td><div class="admin-product-cell"><span class="admin-product-thumb" aria-hidden="true">{{ product.name.charAt(0) }}</span><span><strong>{{ product.name }}</strong><small>Type: {{ product.type }}</small></span></div></td>
+                <td><div class="admin-product-cell">
+                  @if (product.imageUrl) { <img class="admin-product-thumb" [src]="product.imageUrl" [alt]="product.name" /> }
+                  @else { <span class="admin-product-thumb" aria-hidden="true">{{ product.name.charAt(0) }}</span> }
+                  <span><strong>{{ product.name }}</strong><small>Type: {{ product.type }}</small></span>
+                </div></td>
                 <td>{{ categoryName(product.categoryId) }}</td>
                 <td><strong class="admin-money-cell">{{ formatCurrency(product.price) }}</strong><small class="admin-table-subtext">Stock: {{ product.stock }}</small></td>
                 <td><span class="admin-status-pill" [class.status-paid]="product.status === 'Active'" [class.status-cancelled]="product.status === 'Inactive'">{{ product.status }}</span></td>
@@ -70,6 +74,16 @@
           <input name="stock" type="number" min="0" step="1" [(ngModel)]="productForm.stock" required />
         </label>
       </div>
+      <label class="admin-form-field">Description
+        <textarea name="description" rows="4" [(ngModel)]="productForm.description" placeholder="Describe the product..."></textarea>
+      </label>
+      <label class="admin-form-field">Product image
+        <input name="productImage" type="file" accept="image/*" (change)="selectProductImage($event)" />
+        <small>Demo uploads are stored in browser preview data.</small>
+      </label>
+      @if (productForm.imageUrl) {
+        <img class="admin-form-image-preview" [src]="productForm.imageUrl" [alt]="productForm.name || 'Product preview'" />
+      }
       <label class="admin-form-field">Status
         <select name="status" [(ngModel)]="productForm.status"><option>Active</option><option>Inactive</option></select>
       </label>

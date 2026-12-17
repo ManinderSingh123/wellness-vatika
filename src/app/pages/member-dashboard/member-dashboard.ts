@@ -1,58 +1,68 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { MemberSidebar } from '../../shared/member-sidebar/member-sidebar';
+import { MemberMockDataService } from '../../services/member-mock-data.service';
 
 @Component({
-  imports: [MemberSidebar],
+  imports: [MemberSidebar, RouterLink],
   selector: 'app-member-dashboard',
   templateUrl: './member-dashboard.html',
 })
 export class MemberDashboard {
+  private readonly router = inject(Router);
+  protected readonly auth = inject(MemberMockDataService);
   protected readonly menuOpen = signal(false);
   protected readonly profileOpen = signal(false);
   protected readonly copyMessage = signal('');
 
-  protected readonly referralLink = 'https://wellnessvatika.com/register?ref=1000';
-
-  protected readonly glanceCards = [
-    { label: 'TOTAL TEAM', value: '73', description: 'Total users in your downline', icon: 'people' },
-    { label: 'TOTAL ACTIVE IN TEAM', value: '62', description: 'Active members in your downline', icon: 'active' },
-    { label: 'TOTAL DIRECT TEAM', value: '1', description: 'Members you referred directly', icon: 'direct' },
-    { label: 'TOTAL DIRECT ACTIVE', value: '1', description: 'Active members you referred directly', icon: 'direct-active' },
-  ] as const;
-
-  protected readonly walletCards = [
-    { label: 'WALLET BALANCE', value: '₹ 37.09', description: 'Total balance in your earning wallet', icon: '₹' },
-    { label: 'SHOPPING WALLET', value: '₹ 0.00', description: 'Total balance in your Shopping Wallet', icon: '◉' },
-  ] as const;
-
-  protected readonly incomeMonths = [
-    { label: 'Jul', height: 3 },
-    { label: 'Aug', height: 3 },
-    { label: 'Sep', height: 58 },
-    { label: 'Oct', height: 100 },
-    { label: 'Nov', height: 3 },
-    { label: 'Dec', height: 8 },
-  ] as const;
-
-  protected readonly transactions = [
-    { id: 1, amount: '+₹ 29.02', date: '16 Dec', status: 'Processed' },
-    { id: 2, amount: '+₹ 11.43', date: '16 Oct', status: 'Processed' },
-    { id: 3, amount: '+₹ 10.00', date: '15 Oct', status: 'Processed' },
-    { id: 4, amount: '+₹ 20.00', date: '15 Oct', status: 'Processed' },
-  ] as const;
-
-  protected readonly earnings = [
-    { id: 1, amount: '+₹ 29.02', date: '16 Dec 2026, 06:34 PM' },
-    { id: 2, amount: '+₹ 11.43', date: '16 Oct 2026, 12:34 PM' },
-    { id: 3, amount: '+₹ 10.00', date: '15 Oct 2026, 10:51 AM' },
-  ] as const;
-
-  protected toggleMenu(): void {
-    this.menuOpen.update((open) => !open);
+  constructor() {
+    effect(() => {
+      if (!this.auth.loading() && !this.auth.currentUser()) {
+        void this.router.navigate(['/login']);
+      }
+    });
   }
 
-  protected closeMenu(): void {
-    this.menuOpen.set(false);
+  protected get referralLink(): string {
+    const memberId = this.auth.currentUser()?.memberId ?? '';
+    return `https://wellnessvatika.com/register?ref=${encodeURIComponent(memberId)}`;
+  }
+
+  protected downlineCount(): number {
+    const memberId = this.auth.currentUser()?.memberId;
+    return memberId ? this.auth.downlineCount(memberId) : 0;
+  }
+
+  protected shoppingTotal(): number {
+    const memberId = this.auth.currentUser()?.memberId;
+    return memberId
+      ? this.auth.memberPurchases(memberId).reduce((total, purchase) => total + purchase.amount, 0)
+      : 0;
+  }
+
+  protected commissionTotal(): number {
+    const memberId = this.auth.currentUser()?.memberId;
+    return memberId
+      ? this.auth.memberCommissions(memberId).reduce((total, commission) => total + commission.amount, 0)
+      : 0;
+  }
+
+  protected referralTotal(): number {
+    const memberId = this.auth.currentUser()?.memberId;
+    return memberId ? this.auth.descendantCount(memberId) : 0;
+  }
+
+  protected levelCounts(): Record<number, number> {
+    const memberId = this.auth.currentUser()?.memberId;
+    return memberId ? this.auth.levelCounts(memberId) : {};
+  }
+
+  protected formatCurrency(value: number): string {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0,
+    }).format(value);
   }
 
   protected setMenuOpen(isOpen: boolean): void {
@@ -61,6 +71,11 @@ export class MemberDashboard {
 
   protected toggleProfile(): void {
     this.profileOpen.update((open) => !open);
+  }
+
+  protected logout(): void {
+    this.auth.logout();
+    void this.router.navigate(['/login']);
   }
 
   protected async copyReferralLink(): Promise<void> {

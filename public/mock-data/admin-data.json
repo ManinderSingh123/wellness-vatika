@@ -6,8 +6,7 @@
     "2": 5,
     "3": 3,
     "4": 2,
-    "5": 1,
-    "6": 0
+    "5": 1
   },
   "members": [
     { "memberId": "WV707567", "sponsorId": "WV506993", "name": "Rajinder Kaur", "email": "rajinder.kaur@example.in", "joinedAt": "2026-12-16T10:00:00+05:30", "status": "Active" },

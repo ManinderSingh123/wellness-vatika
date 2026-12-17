@@ -1,0 +1,44 @@
+{
+  "members": [
+    {
+      "memberId": "WV1000",
+      "username": "A",
+      "password": "demo1234",
+      "name": "A",
+      "email": "a@example.in",
+      "sponsorId": null,
+      "joinedAt": "2026-12-01T10:00:00+05:30",
+      "status": "Active"
+    },
+    { "memberId": "WV1001", "username": "B", "password": "demoB1234", "name": "B", "email": "b@example.in", "sponsorId": "WV1000", "joinedAt": "2026-12-02T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1002", "username": "C", "password": "demoC1234", "name": "C", "email": "c@example.in", "sponsorId": "WV1001", "joinedAt": "2026-12-03T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1003", "username": "D", "password": "demoD1234", "name": "D", "email": "d@example.in", "sponsorId": "WV1002", "joinedAt": "2026-12-04T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1004", "username": "E", "password": "demoE1234", "name": "E", "email": "e@example.in", "sponsorId": "WV1003", "joinedAt": "2026-12-05T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1005", "username": "F", "password": "demoF1234", "name": "F", "email": "f@example.in", "sponsorId": "WV1004", "joinedAt": "2026-12-06T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1006", "username": "G", "password": "demoG1234", "name": "G", "email": "g@example.in", "sponsorId": "WV1005", "joinedAt": "2026-12-07T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1007", "username": "H", "password": "demoH1234", "name": "H", "email": "h@example.in", "sponsorId": "WV1006", "joinedAt": "2026-12-08T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1008", "username": "I", "password": "demoI1234", "name": "I", "email": "i@example.in", "sponsorId": "WV1006", "joinedAt": "2026-12-09T10:00:00+05:30", "status": "Active" },
+    { "memberId": "WV1009", "username": "J", "password": "demoJ1234", "name": "J", "email": "j@example.in", "sponsorId": "WV1007", "joinedAt": "2026-12-10T10:00:00+05:30", "status": "Active" }
+  ],
+  "purchases": [
+    { "id": "PUR-A-1", "memberId": "WV1000", "amount": 2500, "status": "Completed", "purchasedAt": "2026-12-16T10:00:00+05:30" },
+    { "id": "PUR-A-2", "memberId": "WV1000", "amount": 1200, "status": "Completed", "purchasedAt": "2026-12-10T10:00:00+05:30" },
+    { "id": "PUR-B-1", "memberId": "WV1001", "amount": 3200, "status": "Completed", "purchasedAt": "2026-12-15T10:00:00+05:30" },
+    { "id": "PUR-C-1", "memberId": "WV1002", "amount": 1800, "status": "Completed", "purchasedAt": "2026-12-14T10:00:00+05:30" },
+    { "id": "PUR-D-1", "memberId": "WV1003", "amount": 1200, "status": "Completed", "purchasedAt": "2026-12-13T10:00:00+05:30" },
+    { "id": "PUR-E-1", "memberId": "WV1004", "amount": 1000, "status": "Completed", "purchasedAt": "2026-12-12T10:00:00+05:30" },
+    { "id": "PUR-F-1", "memberId": "WV1005", "amount": 1500, "status": "Completed", "purchasedAt": "2026-12-11T10:00:00+05:30" },
+    { "id": "PUR-G-1", "memberId": "WV1006", "amount": 1000, "status": "Completed", "purchasedAt": "2026-12-09T10:00:00+05:30" }
+  ],
+  "commissions": [
+    { "id": "COM-A-1", "memberId": "WV1000", "fromMemberId": "WV1002", "level": 2, "amount": 90, "status": "Processed", "earnedAt": "2026-12-14T15:00:00+05:30" },
+    { "id": "COM-A-2", "memberId": "WV1000", "fromMemberId": "WV1003", "level": 3, "amount": 36, "status": "Processed", "earnedAt": "2026-12-13T15:00:00+05:30" },
+    { "id": "COM-A-3", "memberId": "WV1000", "fromMemberId": "WV1004", "level": 4, "amount": 20, "status": "Processed", "earnedAt": "2026-12-12T15:00:00+05:30" },
+    { "id": "COM-A-4", "memberId": "WV1000", "fromMemberId": "WV1005", "level": 5, "amount": 15, "status": "Pending", "earnedAt": "2026-12-11T15:00:00+05:30" },
+    { "id": "COM-B-1", "memberId": "WV1001", "fromMemberId": "WV1002", "level": 1, "amount": 180, "status": "Processed", "earnedAt": "2026-12-14T15:00:00+05:30" },
+    { "id": "COM-B-2", "memberId": "WV1001", "fromMemberId": "WV1003", "level": 2, "amount": 60, "status": "Processed", "earnedAt": "2026-12-13T15:00:00+05:30" },
+    { "id": "COM-B-3", "memberId": "WV1001", "fromMemberId": "WV1004", "level": 3, "amount": 30, "status": "Processed", "earnedAt": "2026-12-12T15:00:00+05:30" },
+    { "id": "COM-B-4", "memberId": "WV1001", "fromMemberId": "WV1005", "level": 4, "amount": 30, "status": "Pending", "earnedAt": "2026-12-11T15:00:00+05:30" },
+    { "id": "COM-B-5", "memberId": "WV1001", "fromMemberId": "WV1006", "level": 5, "amount": 10, "status": "Pending", "earnedAt": "2026-12-09T15:00:00+05:30" }
+  ]
+}

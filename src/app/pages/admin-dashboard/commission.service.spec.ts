@@ -68,4 +68,34 @@ describe('CommissionService', () => {
     expect(service.calculateForOrder({ ...order, paymentStatus: 'Pending' }, members)).toEqual([]);
     expect(() => service.configureRates({ 1: 120 })).toThrow(RangeError);
   });
+
+  it('requires an original purchase of at least Rs.1000 and never pays beyond level five', () => {
+    const service = new CommissionService();
+    const members: AdminMember[] = [
+      { memberId: 'A', sponsorId: null, name: 'A', email: 'a@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+      { memberId: 'B', sponsorId: 'A', name: 'B', email: 'b@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+      { memberId: 'C', sponsorId: 'B', name: 'C', email: 'c@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+      { memberId: 'D', sponsorId: 'C', name: 'D', email: 'd@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+      { memberId: 'E', sponsorId: 'D', name: 'E', email: 'e@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+      { memberId: 'F', sponsorId: 'E', name: 'F', email: 'f@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+      { memberId: 'G', sponsorId: 'F', name: 'G', email: 'g@example.in', joinedAt: '2026-01-01T10:00:00+05:30', status: 'Active' },
+    ];
+    const baseOrder: AdminOrder = {
+      id: 'ORD-G',
+      createdAt: '2026-12-17T10:00:00+05:30',
+      customerName: 'G',
+      memberId: 'G',
+      email: 'g@example.in',
+      mobile: '+91 90000 10001',
+      amount: 1000,
+      paymentStatus: 'Paid',
+      status: 'Completed',
+      items: 'Sample product',
+    };
+
+    expect(service.calculateForOrder({ ...baseOrder, amount: 999 }, members)).toEqual([]);
+    const awards = service.calculateForOrder(baseOrder, members);
+    expect(awards.map((award) => award.level)).toEqual([1, 2, 3, 4, 5]);
+    expect(awards.reduce((total, award) => total + award.amount, 0)).toBe(210);
+  });
 });

@@ -1,0 +1,65 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="Shop Products" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button class="member-menu-toggle" type="button" aria-label="Toggle navigation" (click)="setMenuOpen(!menuOpen())">☰</button>
+      <h1>Shop Products</h1>
+      <a class="product-bag-link" routerLink="/member/cart">Bag <strong>{{ cart.itemCount() }}</strong></a>
+    </header>
+
+    <main class="member-content-scroll">
+      @if (catalog.loading()) {
+        <div class="product-loading">Loading product…</div>
+      } @else if (product(); as item) {
+        <div class="product-detail-page">
+          <a class="product-back" routerLink="/member/shop">‹ Back to Shop</a>
+          <div class="product-detail-grid">
+            <section class="product-gallery">
+              @if (item.imageUrl) {
+                <img [src]="item.imageUrl" [alt]="item.name" />
+              } @else {
+                <div class="product-jar">
+                  <div class="product-jar-label">
+                    <span>WELLNESS VATIKA</span>
+                    <strong>{{ productInitial() }}</strong>
+                    <small>{{ item.name }}</small>
+                  </div>
+                  <i aria-hidden="true"></i>
+                </div>
+              }
+            </section>
+
+            <section class="product-info">
+              <p class="product-category">{{ categoryName() }}</p>
+              <h2>{{ item.name }}</h2>
+              <strong class="product-price">{{ formatCurrency(item.price) }}</strong>
+              <p class="product-description">
+                {{ item.description || ('A carefully prepared ' + item.name.toLowerCase() + ' for your everyday wellness routine. Selected for quality and convenient daily use.') }}
+              </p>
+              <div class="product-stock" [class.unavailable]="item.stock <= 0">
+                <i aria-hidden="true"></i>
+                {{ item.stock > 0 ? 'In Stock' : 'Out of Stock' }}
+              </div>
+
+              @if (item.stock > 0) {
+                <div class="product-purchase-row">
+                  <div class="product-quantity" aria-label="Quantity">
+                    <button type="button" aria-label="Decrease quantity" (click)="changeQuantity(-1)">−</button>
+                    <input aria-label="Quantity" [value]="quantity()" (change)="setQuantity($any($event.target).value)" />
+                    <button type="button" aria-label="Increase quantity" (click)="changeQuantity(1)">+</button>
+                  </div>
+                  <button class="product-add-button" type="button" (click)="addToBag()">
+                    {{ added() ? 'Added to Bag' : 'Add to Bag' }}
+                  </button>
+                </div>
+                <a class="product-checkout" routerLink="/member/cart">Checkout Securely</a>
+              }
+            </section>
+          </div>
+        </div>
+      } @else {
+        <div class="product-loading">Product not found. <a routerLink="/member/shop">Return to shop</a></div>
+      }
+    </main>
+  </section>
+</div>

@@ -1,0 +1,41 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="Cart & Checkout" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button class="member-menu-toggle" type="button" aria-label="Toggle navigation" (click)="setMenuOpen(!menuOpen())">☰</button>
+      <h1>Cart & Checkout</h1>
+      <span class="cart-count">{{ cart.itemCount() }} items</span>
+    </header>
+    <main class="member-content-scroll">
+      <div class="cart-page">
+        <section class="cart-heading"><div><p>YOUR BAG</p><h2>Shopping cart</h2></div><a routerLink="/member/shop">Continue shopping</a></section>
+        @if (cart.items().length === 0) {
+          <div class="cart-empty"><strong>Your bag is empty</strong><a routerLink="/member/shop">Browse products</a></div>
+        } @else {
+          <div class="cart-layout">
+            <section class="cart-lines">
+              @for (line of cart.items(); track line.product.id) {
+                <article class="cart-line">
+                  <div class="cart-line-image">{{ line.product.name.charAt(0) }}</div>
+                  <div><strong>{{ line.product.name }}</strong><small>{{ formatCurrency(line.product.price) }} each</small></div>
+                  <div class="cart-quantity">
+                    <button type="button" (click)="cart.setQuantity(line.product.id, line.quantity - 1)">−</button>
+                    <span>{{ line.quantity }}</span>
+                    <button type="button" (click)="cart.setQuantity(line.product.id, line.quantity + 1)">+</button>
+                  </div>
+                  <strong>{{ formatCurrency(line.product.price * line.quantity) }}</strong>
+                  <button class="cart-remove" type="button" (click)="cart.remove(line.product.id)">×</button>
+                </article>
+              }
+            </section>
+            <aside class="cart-summary">
+              <h3>Order summary</h3>
+              <div><span>Subtotal</span><strong>{{ formatCurrency(cart.total()) }}</strong></div>
+              <a class="cart-checkout-link" routerLink="/member/checkout">Checkout Securely</a>
+            </aside>
+          </div>
+        }
+      </div>
+    </main>
+  </section>
+</div>

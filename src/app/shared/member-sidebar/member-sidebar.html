@@ -3,13 +3,16 @@
     <span class="member-brand-name">Wellness Vatika</span>
   </a>
 
-  <div class="member-identity">
-    <span class="member-logo">WE</span>
-    <span><strong>wellness vatika</strong><small>1000</small></span>
-  </div>
+  @if (auth.currentUser(); as member) {
+    <div class="member-identity">
+      <span class="member-logo">{{ member.name.charAt(0).toUpperCase() }}</span>
+      <span><strong>{{ member.name }}</strong><small>{{ member.memberId }}</small></span>
+    </div>
+  }
 
   <nav class="member-navigation" aria-label="Member navigation">
     @for (item of navigationItems; track item.label) {
+      @if (isNavigationItemVisible(item)) {
       @if (item.children) {
         <button
           class="member-nav-link"
@@ -24,7 +27,11 @@
         @if (expandedMenu() === item.label) {
           <div class="member-subnavigation">
             @for (child of item.children; track child.label) {
-              <a [href]="child.href" (click)="closeMenu()">{{ child.label }}</a>
+              @if (child.route) {
+                <a [routerLink]="child.route" (click)="closeMenu()">{{ child.label }}</a>
+              } @else {
+                <a [href]="child.href" (click)="closeMenu()">{{ child.label }}</a>
+              }
             }
           </div>
         }
@@ -33,7 +40,7 @@
           class="member-nav-link"
           [class.member-nav-active]="activeLabel === item.label"
           [routerLink]="item.route"
-          (click)="closeMenu()"
+          (click)="activateRoute(item)"
         >
           <span class="member-nav-icon" aria-hidden="true">{{ item.icon }}</span>
           <span>{{ item.label }}</span>
@@ -43,6 +50,7 @@
           <span class="member-nav-icon" aria-hidden="true">{{ item.icon }}</span>
           <span>{{ item.label }}</span>
         </a>
+      }
       }
     }
   </nav>

@@ -9,6 +9,8 @@ interface ProductForm {
   price: number;
   stock: number;
   status: ProductStatus;
+  description: string;
+  imageUrl: string;
 }
 
 @Component({
@@ -53,6 +55,8 @@ export class AdminProducts {
       price: product.price,
       stock: product.stock,
       status: product.status,
+      description: product.description ?? '',
+      imageUrl: product.imageUrl ?? '',
     };
     this.productFormOpen.set(true);
     this.feedback.set('');
@@ -66,6 +70,8 @@ export class AdminProducts {
       price: Number(this.productForm.price),
       stock: Number(this.productForm.stock),
       type: 'Simple',
+      description: this.productForm.description.trim(),
+      imageUrl: this.productForm.imageUrl,
     };
 
     if (!product.name || !this.data.categories().some((category) => category.id === product.categoryId)) {
@@ -92,6 +98,22 @@ export class AdminProducts {
     this.feedback.set('Product removed from the sample catalog.');
   }
 
+  protected selectProductImage(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.feedback.set('Choose a valid image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.productForm.imageUrl = String(reader.result ?? '');
+      this.feedback.set('');
+    };
+    reader.readAsDataURL(file);
+  }
+
   protected categoryName(categoryId: number): string {
     return this.data.categories().find((category) => category.id === categoryId)?.name ?? 'Uncategorized';
   }
@@ -105,6 +127,6 @@ export class AdminProducts {
   }
 
   private emptyForm(): ProductForm {
-    return { name: '', categoryId: 0, price: 0, stock: 0, status: 'Active' };
+    return { name: '', categoryId: 0, price: 0, stock: 0, status: 'Active', description: '', imageUrl: '' };
   }
 }

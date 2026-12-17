@@ -1,9 +1,12 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { inject } from '@angular/core';
+import { MemberMockDataService } from '../../services/member-mock-data.service';
 
 interface MemberSubmenuLink {
   label: string;
-  href: string;
+  href?: string;
+  route?: string;
 }
 
 interface MemberMenuItem {
@@ -23,50 +26,32 @@ export class MemberSidebar {
   @Input() activeLabel = 'Dashboard';
   @Input() menuOpen = false;
   @Output() readonly menuOpenChange = new EventEmitter<boolean>();
+  protected readonly auth = inject(MemberMockDataService);
 
   protected readonly expandedMenu = signal<string | null>(null);
 
   protected readonly navigationItems: readonly MemberMenuItem[] = [
     { label: 'Admin Dashboard', icon: '▦', route: '/admin/dashboard' },
     { label: 'Dashboard', icon: '▦', route: '/member/dashboard' },
-    { label: 'KYC Verification', icon: '◇', href: '/member/dashboard#overview' },
     { label: 'Register New User', icon: '♙', route: '/member/register-user' },
-    { label: 'Withdraw Funds', icon: '⇧', href: '/member/dashboard#wallets' },
-    { label: 'Support Tickets', icon: '?', href: '/member/dashboard#recent-activity' },
-    { label: 'Announcements', icon: '▤', href: '/member/dashboard#recent-activity' },
     {
       label: 'Online Shop',
       icon: '▣',
       children: [
-        { label: 'Shop Products', href: '/#ranges' },
-        { label: 'Cart & Checkout', href: '/#ranges' },
+        { label: 'Shop Products', route: '/member/shop' },
+        { label: 'Cart & Checkout', route: '/member/cart' },
         { label: 'My Orders', href: '/member/dashboard#plans' },
-      ],
-    },
-    {
-      label: 'Reports',
-      icon: '▧',
-      children: [
-        { label: 'Income summary', href: '/member/dashboard#income' },
-        { label: 'Recent earnings', href: '/member/dashboard#earnings' },
       ],
     },
     {
       label: 'My Team',
       icon: '⌘',
       children: [
-        { label: 'Tree View', href: '/member/dashboard#team' },
+        { label: 'Tree View', route: '/member/tree' },
         { label: 'My Downline', href: '/member/dashboard#team' },
       ],
     },
-    {
-      label: 'Settings',
-      icon: '⚙',
-      children: [
-        { label: 'My Profile', href: '/member/dashboard#profile' },
-        { label: 'Security & Authentication', href: '/member/dashboard#profile' },
-      ],
-    },
+    { label: 'My Profile', icon: '⚙', href: '/member/dashboard#profile' },
     { label: 'Logout', icon: '⇥', route: '/login' },
   ];
 
@@ -74,7 +59,20 @@ export class MemberSidebar {
     this.menuOpenChange.emit(false);
   }
 
+  protected activateRoute(item: MemberMenuItem): void {
+    if (item.label === 'Logout') this.auth.logout();
+    this.closeMenu();
+  }
+
   protected toggleExpandedMenu(label: string): void {
     this.expandedMenu.update((current) => current === label ? null : label);
+  }
+
+  protected isAdminDashboardVisible(): boolean {
+    return this.auth.currentUser()?.memberId === 'WV1000';
+  }
+
+  protected isNavigationItemVisible(item: MemberMenuItem): boolean {
+    return item.label !== 'Admin Dashboard' || this.isAdminDashboardVisible();
   }
 }

@@ -12,8 +12,9 @@ export const DEFAULT_COMMISSION_RATES: CommissionRates = Object.freeze({
   3: 3,
   4: 2,
   5: 1,
-  6: 0,
 });
+
+export const MINIMUM_ELIGIBLE_PURCHASE_AMOUNT = 1000;
 
 @Injectable({ providedIn: 'root' })
 export class CommissionService {
@@ -44,7 +45,7 @@ export class CommissionService {
       order.status !== 'Completed' ||
       order.paymentStatus !== 'Paid' ||
       !Number.isFinite(order.amount) ||
-      order.amount <= 0
+      order.amount < MINIMUM_ELIGIBLE_PURCHASE_AMOUNT
     ) return [];
 
     const membersById = new Map(members.map((member) => [member.memberId, member]));
@@ -52,7 +53,8 @@ export class CommissionService {
     if (!buyer) return [];
 
     const rates = this.configuredRates();
-    const lastConfiguredLevel = Math.max(...Object.keys(rates).map(Number));
+    const configuredLevels = Object.keys(rates).map(Number).filter((level) => level <= 5);
+    const lastConfiguredLevel = Math.min(5, configuredLevels.length > 0 ? Math.max(...configuredLevels) : 0);
     const visited = new Set([buyer.memberId]);
     const awards: CommissionAward[] = [];
     let sponsorId = buyer.sponsorId;

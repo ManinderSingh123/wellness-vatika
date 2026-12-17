@@ -1,0 +1,76 @@
+.tree-page {
+  min-height: 100%;
+  padding: 28px clamp(18px, 3vw, 44px) 36px;
+}
+
+.tree-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+
+  p { margin: 0 0 7px; color: #a5c934; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+  h2 { margin: 0; color: #25291f; font-size: clamp(24px, 3vw, 34px); }
+  span { display: block; margin-top: 6px; color: #73796d; font-size: 13px; }
+  a { color: #687d28; font-size: 12px; font-weight: 800; text-decoration: none; }
+}
+
+.tree-summary { display: flex; gap: 12px; margin-bottom: 18px;
+  article { min-width: 145px; display: grid; gap: 3px; padding: 12px 15px; border: 1px solid #dfe4d7; border-radius: 12px; background: #fff;
+    span { color: #777d70; font-size: 11px; } strong { color: #31372a; font-size: 21px; }
+  }
+}
+
+.tree-viewport { width: 100%; overflow: auto; border: 1px solid #dde3d3; border-radius: 18px; background: radial-gradient(circle at 1px 1px, #dfe5d7 1px, transparent 0) 0 0 / 22px 22px, #f8faf5; }
+.tree-canvas { min-width: 760px; min-height: 520px; display: flex; justify-content: center; padding: 38px 30px 52px; }
+.tree-node { display: flex; flex-direction: column; align-items: center; position: relative; }
+.tree-children { display: flex; justify-content: center; gap: 10px; margin-top: 42px; position: relative; }
+.tree-children::before { content: ''; position: absolute; top: -29px; left: 50%; width: 1px; height: 29px; background: #becaaa; }
+.tree-children > .tree-node::before { content: ''; position: absolute; top: -29px; left: 50%; width: 1px; height: 29px; background: #becaaa; }
+.tree-children > .tree-node:not(:only-child)::after { content: ''; position: absolute; top: -29px; height: 1px; background: #becaaa; }
+
+.tree-node > .member-node::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -29px;
+  width: 1px;
+  height: 29px;
+  background: #becaaa;
+}
+.tree-node:last-child > .member-node::after { display: none; }
+.tree-children > .tree-node:has(.member-node)::before { display: block; }
+.tree-canvas > .tree-node > .member-node::after { height: 29px; }
+
+.member-node {
+  overflow: visible;
+  width: 142px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  padding: 7px 8px;
+  border: 1px solid #d9dfce;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 7px 16px rgba(58, 72, 40, .10);
+}
+
+.tree-delete-button { position: absolute; top: -8px; right: -8px; z-index: 2; width: 18px; height: 18px; display: grid; place-items: center; padding: 0; border: 1px solid #ddaaa6; border-radius: 50%; background: #fff; color: #a94b43; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; }
+.tree-expand-button { width: 20px; height: 20px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid #9aab74; border-radius: 5px; background: #f7faef; color: #586d27; font-size: 15px; font-weight: 900; line-height: 1; padding: 0; cursor: pointer; }
+.tree-expand-button:hover { background: #91ad3a; color: #fff; }
+.member-node.root-node { border: 2px solid #91ad3a; background: #fbfff1; }
+.member-node-avatar { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #ebf3d4; color: #607724; font-size: 12px; font-weight: 900; }
+.member-node-copy { min-width: 0; display: grid; gap: 2px; strong { overflow: hidden; color: #30362a; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; } span { color: #7b8174; font-size: 9px; } }
+.member-node i { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #aaa; }
+.member-node i.active { background: #82ad33; box-shadow: 0 0 0 3px #edf5dc; }
+.tree-user-chip { color: #5f6756; font-size: 12px; font-weight: 800; }
+.tree-loading { padding: 40px; text-align: center; }
+
+@media (max-width: 640px) {
+  .tree-heading { align-items: flex-start; flex-direction: column; }
+  .tree-summary { width: 100%; }
+  .tree-summary article { min-width: 0; flex: 1; }
+}

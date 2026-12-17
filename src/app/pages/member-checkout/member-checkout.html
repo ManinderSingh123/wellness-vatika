@@ -1,0 +1,113 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="Cart & Checkout" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button class="member-menu-toggle" type="button" aria-label="Toggle navigation" (click)="setMenuOpen(!menuOpen())">☰</button>
+      <h1>Cart &amp; Checkout</h1>
+      <a class="checkout-bag-link" routerLink="/member/cart">Bag <strong>{{ cart.itemCount() }}</strong></a>
+    </header>
+
+    <main class="member-content-scroll">
+      <div class="checkout-page">
+        <section class="checkout-title">
+          <div><p>SECURE CHECKOUT</p><h2>Almost yours.</h2></div>
+          <a routerLink="/member/cart">← Back to bag</a>
+        </section>
+
+        @if (cart.items().length === 0) {
+          <div class="checkout-empty">
+            <strong>Your bag is empty</strong>
+            <a routerLink="/member/shop">Browse products</a>
+          </div>
+        } @else {
+          <div class="checkout-layout">
+            <div class="checkout-main">
+              <form class="checkout-card shipping-card" (submit)="$event.preventDefault()">
+                <div class="checkout-card-heading"><span>01</span><div><h3>Shipping address</h3><p>Where should we send your wellness essentials?</p></div></div>
+                <div class="checkout-form-grid">
+                  <label class="wide">Full name *
+                    <input [(ngModel)]="address.fullName" name="fullName" autocomplete="name" />
+                  </label>
+                  <label>Phone number *
+                    <input [(ngModel)]="address.phone" name="phone" autocomplete="tel" inputmode="tel" />
+                  </label>
+                  <label>Street address *
+                    <input [(ngModel)]="address.line1" name="line1" autocomplete="address-line1" />
+                  </label>
+                  <label>Apartment / area
+                    <input [(ngModel)]="address.line2" name="line2" autocomplete="address-line2" />
+                  </label>
+                  <label>City *
+                    <input [(ngModel)]="address.city" name="city" autocomplete="address-level2" />
+                  </label>
+                  <label>State *
+                    <input [(ngModel)]="address.state" name="state" autocomplete="address-level1" />
+                  </label>
+                  <label>ZIP / Postal code *
+                    <input [(ngModel)]="address.postalCode" name="postalCode" autocomplete="postal-code" />
+                  </label>
+                </div>
+              </form>
+
+              <section class="checkout-card payment-card">
+                <div class="checkout-card-heading"><span>02</span><div><h3>Payment method</h3><p>No payment gateway is enabled in this demo.</p></div></div>
+                <div class="payment-placeholder"><i aria-hidden="true">◎</i><div><strong>Payment setup pending</strong><span>The administrator can enable a gateway for production.</span></div></div>
+              </section>
+            </div>
+
+            @if (qrPopupOpen()) {
+              <div class="qr-modal-backdrop" role="presentation" (click)="cancelQrPayment()">
+                <section class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" (click)="$event.stopPropagation()">
+                  <div class="qr-modal-heading">
+                    <div><p>DEMO PAYMENT</p><h2 id="qr-modal-title">Scan &amp; pay</h2></div>
+                    <button type="button" aria-label="Cancel payment" (click)="cancelQrPayment()">×</button>
+                  </div>
+                  <p class="qr-modal-copy">This is a dummy QR for the client demo. No real payment will be processed.</p>
+                  <div class="dummy-qr" aria-label="Dummy payment QR code">
+                    <div class="qr-finder tl"></div><div class="qr-finder tr"></div><div class="qr-finder bl"></div>
+                    @for (block of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]; track block) { <i></i> }
+                    <strong>WV</strong>
+                  </div>
+                  <div class="qr-amount"><span>Amount to pay</span><strong>{{ formatCurrency(cart.total()) }}</strong></div>
+                  <div class="qr-modal-actions">
+                    <button class="qr-cancel" type="button" (click)="cancelQrPayment()">Cancel</button>
+                    <button class="qr-ok" type="button" (click)="confirmQrPayment()">Okay</button>
+                  </div>
+                </section>
+              </div>
+            }
+
+            <aside class="checkout-summary">
+              <h3>Order summary</h3>
+              <div class="checkout-lines">
+                @for (line of cart.items(); track line.product.id) {
+                  <article>
+                    <div class="checkout-product-mark">{{ line.product.name.charAt(0) }}</div>
+                    <div class="checkout-product-copy"><strong>{{ line.product.name }}</strong><span>Qty {{ line.quantity }}</span></div>
+                    <strong>{{ formatCurrency(line.product.price * line.quantity) }}</strong>
+                  </article>
+                }
+              </div>
+
+              <div class="coupon-row">
+                <input [value]="couponCode()" (input)="couponCode.set($any($event.target).value)" name="coupon" placeholder="Coupon code" />
+                <button type="button" (click)="applyCoupon()">Apply</button>
+              </div>
+              <p class="coupon-message">{{ couponMessage() }}</p>
+
+              <div class="checkout-totals">
+                <div><span>Subtotal</span><strong>{{ formatCurrency(cart.total()) }}</strong></div>
+                <div><span>Shipping</span><strong>Free</strong></div>
+                <div class="checkout-total"><span>Total</span><strong>{{ formatCurrency(cart.total()) }}</strong></div>
+              </div>
+
+              <button class="place-order-button" type="button" (click)="placeOrder()">Place order now</button>
+              <p class="checkout-order-message" aria-live="polite">{{ orderMessage() }}</p>
+              <small class="checkout-demo-note">Demo checkout — no payment or personal data is transmitted.</small>
+            </aside>
+          </div>
+        }
+      </div>
+    </main>
+  </section>
+</div>

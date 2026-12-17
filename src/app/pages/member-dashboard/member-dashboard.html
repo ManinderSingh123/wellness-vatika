@@ -12,166 +12,119 @@
         type="button"
         [attr.aria-expanded]="menuOpen()"
         aria-label="Toggle navigation"
-        (click)="toggleMenu()"
+        (click)="setMenuOpen(!menuOpen())"
       >☰</button>
       <h1>Dashboard</h1>
 
-      <div class="member-topbar-actions">
-        <span class="topbar-icon" aria-label="Language">◎</span>
-        <span class="topbar-icon translate-icon" aria-label="Translate">文</span>
-        <button
-          class="member-profile-toggle"
-          type="button"
-          [attr.aria-expanded]="profileOpen()"
-          (click)="toggleProfile()"
-        >
-          <span class="profile-name">wellness vatika<small>1000</small></span>
-          <span class="profile-avatar">W</span>
-        </button>
-        @if (profileOpen()) {
-          <div class="profile-popover">
-            <strong>wellness vatika</strong>
-            <span class="profile-email">info&#64;wellnessvatika.com</span>
-            <a href="#profile" (click)="toggleProfile()">♙ <span>My Profile</span></a>
-            <a href="#profile" (click)="toggleProfile()">▱ <span>Security &amp; Authentication</span></a>
-            <a class="profile-signout" href="/login">⇥ <span>Sign out</span></a>
-          </div>
-        }
-      </div>
+      @if (auth.currentUser(); as member) {
+        <div class="member-topbar-actions">
+          <button
+            class="member-profile-toggle"
+            type="button"
+            [attr.aria-expanded]="profileOpen()"
+            (click)="toggleProfile()"
+          >
+            <span class="profile-name">{{ member.name }}<small>{{ member.memberId }}</small></span>
+            <span class="profile-avatar">{{ member.name.charAt(0).toUpperCase() }}</span>
+          </button>
+          @if (profileOpen()) {
+            <div class="profile-popover">
+              <strong>{{ member.name }}</strong>
+              <span class="profile-email">{{ member.email }}</span>
+              <a href="#profile" (click)="toggleProfile()">♙ <span>My Profile</span></a>
+              <button class="profile-signout" type="button" (click)="logout()">⇥ <span>Sign out</span></button>
+            </div>
+          }
+        </div>
+      }
     </header>
 
     <main class="member-content-scroll" id="overview">
-      <div class="member-dashboard-content">
-        <section class="member-welcome">
-          <div class="welcome-trophy" aria-hidden="true"><span>★</span></div>
-          <div class="welcome-message">
-            <h2>Good to see you, wellness vatika</h2>
-            <p>Your team is growing at a calm, steady pace. Here is today's snapshot.</p>
-            <span class="member-active-badge"><i aria-hidden="true"></i> Active Member</span>
-          </div>
-        </section>
-
-        <section class="member-overview-grid">
-          <article class="member-path-card">
-            <h2>Your path</h2>
-            <div class="rank-row">
-              <span class="rank-icon" aria-hidden="true">♜</span>
-              <div class="rank-copy"><span>CURRENT RANK</span><strong>No rank yet</strong></div>
-              <span class="rank-member">wellness vatika<small>ID 1000</small></span>
+      @if (auth.loading()) {
+        <div class="member-dashboard-content">Loading member profile…</div>
+      } @else if (auth.currentUser(); as member) {
+        <div class="member-dashboard-content">
+          <section class="member-welcome">
+            <div class="welcome-trophy" aria-hidden="true"><span>★</span></div>
+            <div class="welcome-message">
+              <h2>Good to see you, {{ member.name }}</h2>
+              <p>Here is the current information for your member account.</p>
+              <span class="member-active-badge"><i aria-hidden="true"></i> {{ member.status }} Member</span>
             </div>
-            <p class="rank-note">Ranks are not set up yet.</p>
-            <div class="path-stats">
-              <div><span>Team size</span><strong>73</strong></div>
-              <div><span>Direct referrals</span><strong>1</strong></div>
-            </div>
-          </article>
+          </section>
 
-          <section class="glance-section" id="team">
-            <h2>At a glance</h2>
-            <div class="glance-grid">
-              @for (card of glanceCards; track card.label) {
-                <article class="glance-card">
-                  <span class="glance-watermark" [class]="'glance-watermark watermark-' + card.icon" aria-hidden="true">♙</span>
-                  <p>{{ card.label }}</p>
-                  <strong>{{ card.value }}</strong>
-                  <span class="glance-description">{{ card.description }}</span>
-                </article>
+          <section class="member-kpi-grid" aria-label="Business summary">
+            <a class="member-kpi-card" routerLink="/member/dashboard/shopping">
+              <span class="kpi-icon">▱</span>
+              <div><small>Total shopping</small><strong>{{ formatCurrency(shoppingTotal()) }}</strong><p>Completed purchases</p></div>
+              <b>View →</b>
+            </a>
+            <a class="member-kpi-card" routerLink="/member/dashboard/commission">
+              <span class="kpi-icon commission">₹</span>
+              <div><small>Total commission</small><strong>{{ formatCurrency(commissionTotal()) }}</strong><p>Processed & pending</p></div>
+              <b>View →</b>
+            </a>
+            <a class="member-kpi-card" routerLink="/member/dashboard/referrals">
+              <span class="kpi-icon referrals">⌘</span>
+              <div><small>Total referral members</small><strong>{{ referralTotal() }}</strong><p>Within 5 levels</p></div>
+              <b>View →</b>
+            </a>
+          </section>
+
+          <section class="member-level-panel">
+            <div class="level-panel-heading"><div><p>REFERRAL NETWORK</p><h2>Five-level overview</h2></div><a routerLink="/member/dashboard/referrals">Open details →</a></div>
+            <div class="level-grid">
+              @for (level of [1,2,3,4,5]; track level) {
+                <a [routerLink]="['/member/dashboard/referrals']" [queryParams]="{level: level}">
+                  <span>Level {{ level }}</span><strong>{{ levelCounts()[level] ?? 0 }}</strong><small>members</small>
+                </a>
               }
             </div>
           </section>
-        </section>
 
-        <p class="member-status-line"><strong>Active Member</strong><span>· ID 1000 · Sponsor -</span></p>
-
-        <section class="wallet-grid" id="wallets" aria-label="Wallet balances">
-          @for (wallet of walletCards; track wallet.label) {
-            <article class="wallet-card">
-              <div class="wallet-decoration" aria-hidden="true">{{ wallet.icon }}</div>
-              <p>{{ wallet.label }}</p>
-              <strong>{{ wallet.value }}</strong>
-              <span>{{ wallet.description }}</span>
+          <section class="member-overview-grid" id="team">
+            <article class="member-path-card">
+              <h2>Member profile</h2>
+              <div class="rank-row">
+                <span class="rank-icon" aria-hidden="true">{{ member.name.charAt(0).toUpperCase() }}</span>
+                <div class="rank-copy"><span>MEMBER ID</span><strong>{{ member.memberId }}</strong></div>
+                <span class="rank-member">{{ member.username }}<small>{{ member.email }}</small></span>
+              </div>
+              <p class="rank-note">Sponsor: {{ member.sponsorId ?? 'None' }}</p>
             </article>
-          }
-        </section>
 
-        <section class="income-grid" id="income">
-          <article class="dashboard-panel monthly-panel">
-            <div class="panel-heading">
-              <div><h2>Monthly income</h2><p>Last 6 months</p></div>
-              <strong class="panel-total">₹ 811.09</strong>
-            </div>
-            <div class="income-chart" role="img" aria-label="Monthly income chart: July 20 rupees, August 20 rupees, September 470 rupees, October 811 rupees, November 25 rupees, December 65 rupees">
-              @for (month of incomeMonths; track month.label) {
-                <div class="chart-column">
-                  <div class="chart-bar-track"><span class="chart-bar" [style.height.%]="month.height"></span></div>
-                  <span>{{ month.label }}</span>
-                </div>
-              }
-            </div>
-          </article>
+            <section class="glance-section">
+              <h2>Team summary</h2>
+              <div class="glance-grid">
+                <article class="glance-card">
+                  <p>DIRECT REFERRALS</p>
+                  <strong>{{ downlineCount() }}</strong>
+                  <span class="glance-description">Members sponsored directly</span>
+                </article>
+              </div>
+            </section>
+          </section>
 
-          <article class="dashboard-panel source-panel">
-            <h2>Where it grows from</h2>
-            <div class="income-donut" role="img" aria-label="Affiliate income 100 percent">
-              <div><strong>₹ 811.09</strong><span>Total</span></div>
-            </div>
-            <div class="source-legend"><span><i aria-hidden="true"></i>Affiliate Income</span><strong>100%</strong></div>
-          </article>
-        </section>
+          <p class="member-status-line"><strong>{{ member.status }} Member</strong><span>· ID {{ member.memberId }} · Sponsor {{ member.sponsorId ?? '-' }}</span></p>
 
-        <section class="activity-grid" id="recent-activity">
-          <article class="dashboard-panel transactions-panel">
-            <div class="panel-title-row"><h2>Transactions</h2><a href="#earnings">View all →</a></div>
-            <div class="transaction-grid">
-              @for (transaction of transactions; track transaction.id) {
-                <div class="transaction-card">
-                  <strong>Affiliate Income</strong>
-                  <b>{{ transaction.amount }}</b>
-                  <div><span>{{ transaction.date }}</span><span class="processed">{{ transaction.status }}</span></div>
-                </div>
-              }
-            </div>
-            <a class="transaction-more" href="#earnings">View all →</a>
-          </article>
-
-          <article class="dashboard-panel referral-panel" id="referral">
+          <section class="dashboard-panel referral-panel" id="referral">
             <h2>Grow your circle</h2>
-            <div class="referral-steps">
-              <div><strong>1</strong><span>Share your link</span></div>
-              <div><strong>2</strong><span>They join</span></div>
-              <div><strong>3</strong><span>You earn</span></div>
-            </div>
             <div class="referral-copy-row">
-              <input aria-label="Your sample referral link" [value]="referralLink" readonly />
+              <input aria-label="Your referral link" [value]="referralLink" readonly />
               <button type="button" (click)="copyReferralLink()">Copy</button>
             </div>
             <p class="copy-feedback" aria-live="polite">{{ copyMessage() }}</p>
-            <small class="sample-disclaimer">Sample referral link — registration is not connected.</small>
-          </article>
-        </section>
+          </section>
 
-        <section class="dashboard-panel plans-panel" id="plans">
-          <h2>Your plans</h2>
-          <p>No packages yet.</p>
-        </section>
-
-        <section class="earnings-grid" id="earnings">
-          <article class="dashboard-panel breakdown-panel">
-            <h2>Income Breakdown</h2>
-            <div><span>Affiliate Income</span><strong>₹811.09</strong></div>
-          </article>
-          <article class="dashboard-panel earnings-panel">
-            <div class="panel-title-row"><h2>Recent Earnings</h2><a href="#recent-activity">View All →</a></div>
-            @for (earning of earnings; track earning.id) {
-              <div class="earning-row">
-                <div><strong>Affiliate Income</strong><span>{{ earning.date }}</span></div>
-                <div><strong>{{ earning.amount }}</strong><span class="processed">Processed</span></div>
-              </div>
-            }
-          </article>
-        </section>
-        <p class="dashboard-disclaimer">Dashboard figures and member information shown are sample content for this UI preview.</p>
-      </div>
+          <section class="dashboard-panel" id="profile">
+            <h2>Profile details</h2>
+            <p><strong>Name:</strong> {{ member.name }}</p>
+            <p><strong>Username:</strong> {{ member.username }}</p>
+            <p><strong>Email:</strong> {{ member.email }}</p>
+            <p><strong>Member ID:</strong> {{ member.memberId }}</p>
+          </section>
+        </div>
+      }
     </main>
 
     <footer class="member-footer">© 2026 Wellness Vatika. All rights reserved.</footer>

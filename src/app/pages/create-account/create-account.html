@@ -28,18 +28,21 @@
           </div>
 
           <p class="account-preview-note">
-            This is a UI preview only. Account creation is not connected; do not enter real passwords or personal details.
+            Demo registration is stored only in this browser. Use sample passwords, not real credentials.
           </p>
 
           <form class="account-form" (submit)="submitForm($event)">
-            <label for="sponsorId">Sponsor ID <span>(Optional)</span></label>
-            <input id="sponsorId" name="sponsorId" type="text" placeholder="Enter sponsor ID" autocomplete="off" />
+            <label for="sponsorId">Sponsor ID</label>
+            <input id="sponsorId" name="sponsorId" type="text" [value]="auth.currentUser()?.memberId ?? ''" placeholder="Enter sponsor ID" autocomplete="off" />
 
             <label for="fullName">Full Name</label>
             <input id="fullName" name="fullName" type="text" placeholder="Enter full name" autocomplete="off" required />
 
             <label for="username">Username</label>
             <input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="off" required />
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="Enter email" autocomplete="off" required />
 
             <label for="password">Password</label>
             <div class="account-password-field">

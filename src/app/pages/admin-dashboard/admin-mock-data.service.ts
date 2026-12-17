@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   AdminCategory,
   AdminDashboardData,
@@ -11,14 +11,17 @@ import {
   SalesPoint,
 } from './admin-data.models';
 import { CommissionService } from './commission.service';
+import { MemberMockDataService } from '../../services/member-mock-data.service';
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const REPORT_TIME_ZONE = 'Asia/Kolkata';
+const CATALOG_STORAGE_KEY = 'wellness-vatika-admin-catalog';
 
 @Injectable({ providedIn: 'root' })
 export class AdminMockDataService {
   private readonly http = inject(HttpClient);
   private readonly commissionService = inject(CommissionService);
+  private readonly memberAuth = inject(MemberMockDataService);
 
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
@@ -33,6 +36,13 @@ export class AdminMockDataService {
   readonly dashboard = computed(() => this.calculateDashboard());
 
   constructor() {
+    const storedCatalog = this.readStoredCatalog();
+    if (storedCatalog) {
+      this.categories.set(storedCatalog.categories);
+      this.products.set(storedCatalog.products);
+      this.loading.set(false);
+    }
+
     this.http.get<AdminMockData>('/mock-data/admin-data.json').subscribe({
       next: (data) => {
         if (!Number.isFinite(Date.parse(data.snapshotAt)) || !Number.isInteger(data.periodDays) || data.periodDays < 1) {
@@ -50,8 +60,10 @@ export class AdminMockDataService {
         this.periodDays.set(data.periodDays);
         this.members.set(data.members);
         this.payouts.set(data.payouts);
-        this.categories.set(data.categories);
-        this.products.set(data.products);
+        if (!storedCatalog) {
+          this.categories.set(data.categories);
+          this.products.set(data.products);
+        }
         this.orders.set(data.orders);
         for (const order of data.orders) this.syncCommissionPayoutsForOrder(order);
         this.loading.set(false);
@@ -62,6 +74,29 @@ export class AdminMockDataService {
         this.loading.set(false);
       },
     });
+
+    effect(() => {
+      if (this.memberAuth.loading()) return;
+      const mockAccounts = this.memberAuth.members();
+      const mockAdminMembers: AdminMember[] = mockAccounts.map((member) => ({
+        memberId: member.memberId,
+        sponsorId: member.sponsorId,
+        name: member.name,
+        email: member.email,
+        joinedAt: member.joinedAt,
+        status: member.status,
+      }));
+      if (mockAdminMembers.length === 0) return;
+      untracked(() => {
+        this.members.update((adminMembers) => {
+          const mockIds = new Set(mockAdminMembers.map((member) => member.memberId));
+          return [
+            ...adminMembers.filter((member) => !mockIds.has(member.memberId)),
+            ...mockAdminMembers,
+          ];
+        });
+      });
+    });
   }
 
   addCategory(category: Omit<AdminCategory, 'id'>): void {
@@ -69,16 +104,19 @@ export class AdminMockDataService {
       ...categories,
       { ...category, id: this.nextId(categories) },
     ]);
+    this.persistCatalog();
   }
 
   updateCategory(id: number, changes: Omit<AdminCategory, 'id'>): void {
     this.categories.update((categories) =>
       categories.map((category) => category.id === id ? { ...changes, id } : category),
     );
+    this.persistCatalog();
   }
 
   removeCategory(id: number): void {
     this.categories.update((categories) => categories.filter((category) => category.id !== id));
+    this.persistCatalog();
   }
 
   addProduct(product: Omit<AdminProduct, 'id'>): void {
@@ -86,16 +124,19 @@ export class AdminMockDataService {
       ...products,
       { ...product, id: this.nextId(products) },
     ]);
+    this.persistCatalog();
   }
 
   updateProduct(id: number, changes: Omit<AdminProduct, 'id'>): void {
     this.products.update((products) =>
       products.map((product) => product.id === id ? { ...changes, id } : product),
     );
+    this.persistCatalog();
   }
 
   removeProduct(id: number): void {
     this.products.update((products) => products.filter((product) => product.id !== id));
+    this.persistCatalog();
   }
 
   adjustStock(id: number, change: number): void {
@@ -104,6 +145,7 @@ export class AdminMockDataService {
         product.id === id ? { ...product, stock: Math.max(0, product.stock + change) } : product,
       ),
     );
+    this.persistCatalog();
   }
 
   updateOrder(id: string, changes: Pick<AdminOrder, 'status' | 'paymentStatus'>): void {
@@ -367,5 +409,31 @@ export class AdminMockDataService {
 
   private nextId(records: readonly { id: number }[]): number {
     return records.reduce((next, record) => Math.max(next, record.id + 1), 1);
+  }
+
+  private persistCatalog(): void {
+    try {
+      localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify({
+        categories: this.categories(),
+        products: this.products(),
+      }));
+    } catch (error) {
+      console.warn('Catalog changes could not be persisted in browser storage.', error);
+    }
+  }
+
+  private readStoredCatalog(): { categories: AdminCategory[]; products: AdminProduct[] } | null {
+    try {
+      const stored = localStorage.getItem(CATALOG_STORAGE_KEY);
+      if (!stored) return null;
+      const parsed = JSON.parse(stored) as { categories?: unknown; products?: unknown };
+      if (!Array.isArray(parsed.categories) || !Array.isArray(parsed.products)) return null;
+      return {
+        categories: parsed.categories as AdminCategory[],
+        products: parsed.products as AdminProduct[],
+      };
+    } catch {
+      return null;
+    }
   }
 }

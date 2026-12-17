@@ -1,0 +1,43 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="Dashboard" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button class="member-menu-toggle" type="button" aria-label="Toggle navigation" (click)="setMenuOpen(!menuOpen())">☰</button>
+      <h1>{{ title() }}</h1>
+      @if (auth.currentUser(); as member) { <span class="detail-user">{{ member.name }} · {{ member.memberId }}</span> }
+    </header>
+    <main class="member-content-scroll">
+      <div class="detail-page">
+        <a class="detail-back" routerLink="/member/dashboard">← Back to dashboard</a>
+        <section class="detail-heading"><p>MEMBER SUMMARY</p><h2>{{ title() }}</h2></section>
+
+        @if (sectionName() === 'shopping') {
+          <section class="detail-list">
+            @for (purchase of purchases(); track purchase.id) {
+              <article><div class="detail-mark">▱</div><div><strong>{{ purchase.id }}</strong><small>{{ purchase.purchasedAt | date:'dd MMM yyyy' }}{{ purchaseItems(purchase.id).length ? ' · ' + purchaseItems(purchase.id).join(', ') : '' }}</small></div><b>{{ formatCurrency(purchase.amount) }}</b><span>{{ purchase.status }}</span></article>
+            } @empty { <p class="detail-empty">No completed purchases found.</p> }
+          </section>
+        } @else if (sectionName() === 'commission') {
+          <section class="detail-list">
+            @for (commission of commissions(); track commission.id) {
+              <article><div class="detail-mark">₹</div><div><strong>Level {{ commission.level }} commission</strong><small>From {{ commission.fromMemberId }} · {{ commission.earnedAt | date:'dd MMM yyyy' }}</small></div><b>{{ formatCurrency(commission.amount) }}</b><span>{{ commission.status }}</span></article>
+            } @empty { <p class="detail-empty">No commission records found.</p> }
+          </section>
+        } @else {
+          <section class="detail-levels">
+            @for (level of [1,2,3,4,5]; track level) {
+              <article>
+                <div class="detail-level-heading"><h3>Level {{ level }}</h3><span>{{ levelMembers(level).length }} members</span></div>
+                <div class="detail-members">
+                  @for (member of levelMembers(level); track member.memberId) {
+                    <div><span>{{ member.name.charAt(0).toUpperCase() }}</span><strong>{{ member.name }}</strong><small>{{ member.memberId }}</small></div>
+                  } @empty { <p>No members at this level.</p> }
+                </div>
+              </article>
+            }
+          </section>
+        }
+      </div>
+    </main>
+  </section>
+</div>

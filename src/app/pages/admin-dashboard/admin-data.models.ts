@@ -12,6 +12,7 @@ export interface AdminCategory {
   parentId: number | null;
   description: string;
   active: boolean;
+  imageUrl?: string;
 }
 
 export interface AdminProduct {
@@ -22,6 +23,8 @@ export interface AdminProduct {
   stock: number;
   type: string;
   status: ProductStatus;
+  imageUrl?: string;
+  description?: string;
 }
 
 export interface AdminOrder {

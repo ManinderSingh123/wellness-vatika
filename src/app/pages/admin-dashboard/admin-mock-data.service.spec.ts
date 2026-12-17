@@ -115,6 +115,18 @@ describe('AdminMockDataService', () => {
     };
 
     http.expectOne('/mock-data/admin-data.json').flush(mockData);
+    http.expectOne('/mock-data/member-data.json').flush({
+      members: [{
+        memberId: 'WV1000',
+        username: 'A',
+        password: 'demo1234',
+        name: 'A',
+        email: 'a@example.in',
+        sponsorId: null,
+        joinedAt: '2026-12-01T10:00:00+05:30',
+        status: 'Active',
+      }],
+    });
 
     const dashboard = service.dashboard();
     expect(service.loading()).toBe(false);
@@ -142,20 +154,15 @@ describe('AdminMockDataService', () => {
 
     service.updateOrder('ORD-1', { status: 'Completed', paymentStatus: 'Paid' });
     const generatedAwards = service.payouts().filter((payout) => payout.orderId === 'ORD-1');
-    expect(generatedAwards.map((payout) => [payout.memberId, payout.level, payout.ratePercent, payout.status])).toEqual([
-      ['WV2', 1, 10, 'Pending'],
-      ['WV3', 2, 5, 'Pending'],
-      ['WV4', 3, 3, 'Pending'],
-    ]);
+    expect(generatedAwards).toEqual([]);
     expect(service.dashboard()?.periodPayouts).toBe(500);
-    expect(service.dashboard()?.pendingCommissionCount).toBe(3);
-    expect(service.dashboard()?.pendingCommissions).toBe(21.65);
+    expect(service.dashboard()?.pendingCommissionCount).toBe(0);
+    expect(service.dashboard()?.pendingCommissions).toBe(0);
     service.updateOrder('ORD-1', { status: 'Completed', paymentStatus: 'Paid' });
-    expect(service.payouts().filter((payout) => payout.orderId === 'ORD-1')).toHaveLength(3);
+    expect(service.payouts().filter((payout) => payout.orderId === 'ORD-1')).toHaveLength(0);
 
     service.updateOrder('ORD-1', { status: 'Cancelled', paymentStatus: 'Paid' });
     expect(service.dashboard()?.periodSales).toBe(100.1);
-    expect(service.payouts().filter((payout) => payout.orderId === 'ORD-1').every((payout) => payout.status === 'Rejected')).toBe(true);
     expect(service.dashboard()?.pendingCommissionCount).toBe(0);
   });
 });

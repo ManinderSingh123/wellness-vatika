@@ -9,6 +9,7 @@ interface CategoryForm {
   parentId: number | null;
   description: string;
   active: boolean;
+  imageUrl: string;
 }
 
 @Component({
@@ -49,6 +50,7 @@ export class AdminCategories {
       parentId: category.parentId,
       description: category.description,
       active: category.active,
+      imageUrl: category.imageUrl ?? '',
     };
     this.feedback.set('');
   }
@@ -109,6 +111,22 @@ export class AdminCategories {
     this.categoryForm = this.emptyForm();
   }
 
+  protected selectCategoryImage(event: Event): void {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.feedback.set('Choose a valid image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.categoryForm.imageUrl = String(reader.result ?? '');
+      this.feedback.set('');
+    };
+    reader.readAsDataURL(file);
+  }
+
   protected parentName(parentId: number | null): string {
     return parentId === null
       ? 'None (Top Level)'
@@ -135,6 +153,6 @@ export class AdminCategories {
   }
 
   private emptyForm(): CategoryForm {
-    return { name: '', slug: '', parentId: null, description: '', active: true };
+    return { name: '', slug: '', parentId: null, description: '', active: true, imageUrl: '' };
   }
 }

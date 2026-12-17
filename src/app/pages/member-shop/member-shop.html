@@ -1,0 +1,120 @@
+<div class="member-app">
+  <app-member-sidebar
+    activeLabel="Shop Products"
+    [menuOpen]="menuOpen()"
+    (menuOpenChange)="setMenuOpen($event)"
+  />
+
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button
+        class="member-menu-toggle"
+        type="button"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Toggle navigation"
+        (click)="setMenuOpen(!menuOpen())"
+      >☰</button>
+      <h1>Shop Products</h1>
+      <div class="shop-top-actions">
+        @if (auth.currentUser(); as member) {
+          <div class="shop-user-chip">{{ member.name }} · {{ member.memberId }}</div>
+        }
+        <a class="shop-bag-link" routerLink="/member/cart" aria-label="Shopping bag">
+          Bag <strong>{{ cart.itemCount() }}</strong>
+        </a>
+      </div>
+    </header>
+
+    <main class="member-content-scroll">
+      @if (catalog.loading()) {
+        <div class="shop-loading">Loading product catalog…</div>
+      } @else if (catalog.loadError()) {
+        <div class="shop-loading shop-error">{{ catalog.loadError() }}</div>
+      } @else {
+        <div class="shop-page">
+          <section class="shop-category-section">
+            <div class="shop-section-heading">
+              <h2>Shop by Category</h2>
+              <label class="shop-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  aria-label="Search products"
+                  placeholder="Search products"
+                  [value]="searchTerm()"
+                  (input)="searchTerm.set($any($event.target).value)"
+                />
+              </label>
+            </div>
+            <div class="shop-category-grid">
+              <button
+                type="button"
+                class="shop-category-card"
+                [class.active]="selectedCategoryId() === 'all'"
+                (click)="selectCategory('all')"
+              >
+                <strong>All Products</strong>
+                <small>{{ catalog.products().length }} items</small>
+              </button>
+              @for (category of categories(); track category.id) {
+                <button
+                  type="button"
+                  class="shop-category-card"
+                  [class.active]="selectedCategoryId() === category.id"
+                  (click)="selectCategory(category.id)"
+                >
+                  @if (category.imageUrl) { <img [src]="category.imageUrl" [alt]="category.name" /> }
+                  <strong>{{ category.name }}</strong>
+                  <small>{{ productsInCategory(category.id).length }} items</small>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="shop-featured">
+            <div class="shop-section-heading">
+              <h2>{{ selectedCategoryId() === 'all' ? 'Featured Products' : categoryName($any(selectedCategoryId())) }}</h2>
+              <small>{{ visibleProducts().length }} products</small>
+            </div>
+            <div class="shop-product-grid">
+              @for (product of visibleProducts(); track product.id) {
+                <ng-container [ngTemplateOutlet]="productCard" [ngTemplateOutletContext]="{ product: product }" />
+              } @empty {
+                <p class="shop-empty">No products match this selection.</p>
+              }
+            </div>
+          </section>
+        </div>
+      }
+    </main>
+
+    <ng-template #productCard let-product="product">
+      <a class="shop-product-card" [routerLink]="['/member/shop', product.id]">
+        <div class="shop-product-image" [class.out-of-stock]="product.stock === 0">
+          @if (product.imageUrl) {
+            <img [src]="product.imageUrl" [alt]="product.name" />
+          } @else {
+            <div class="shop-product-fallback">
+              <div class="shop-jar-label">
+                <span>WELLNESS VATIKA</span>
+                <strong>{{ productInitial(product) }}</strong>
+                <small>{{ product.name }}</small>
+              </div>
+              <i aria-hidden="true"></i>
+            </div>
+          }
+          @if (product.stock === 0) {
+            <small>Out of stock</small>
+          }
+        </div>
+        <div class="shop-product-copy">
+          <h4>{{ product.name }}</h4>
+          <strong>{{ formatCurrency(product.price) }}</strong>
+          <small>{{ product.stock > 0 ? product.stock + ' in stock' : 'Unavailable' }}</small>
+        </div>
+      </a>
+    </ng-template>
+
+    <footer class="member-footer">© 2026 Wellness Vatika. All rights reserved.</footer>
+  </section>
+</div>

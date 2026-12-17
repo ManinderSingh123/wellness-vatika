@@ -1,0 +1,100 @@
+<div class="member-app">
+  <app-member-sidebar
+    activeLabel="Tree View"
+    [menuOpen]="menuOpen()"
+    (menuOpenChange)="setMenuOpen($event)"
+  />
+
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button
+        class="member-menu-toggle"
+        type="button"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Toggle navigation"
+        (click)="setMenuOpen(!menuOpen())"
+      >☰</button>
+      <h1>Tree View</h1>
+      @if (auth.currentUser(); as member) {
+        <div class="tree-user-chip">{{ member.name }} · {{ member.memberId }}</div>
+      }
+    </header>
+
+    <main class="member-content-scroll">
+      @if (auth.loading()) {
+        <div class="tree-loading">Loading referral hierarchy…</div>
+      } @else if (auth.currentUser(); as member) {
+        <div class="tree-page">
+          <section class="tree-heading">
+            <div>
+              <p>MY TEAM</p>
+              <h2>Referral hierarchy</h2>
+              <span>Members appear below their Sponsor ID.</span>
+            </div>
+            <a routerLink="/member/dashboard">Back to dashboard</a>
+          </section>
+
+          <section class="tree-summary">
+            <article><span>Direct referrals</span><strong>{{ directCount() }}</strong></article>
+            <article><span>Visible team</span><strong>{{ teamCount() }}</strong></article>
+          </section>
+
+          @if (tree().length > 0) {
+            <section class="tree-viewport" aria-label="Referral hierarchy">
+              <div class="tree-canvas">
+                @for (root of tree(); track root.member.memberId) {
+                  <ng-container [ngTemplateOutlet]="treeNode" [ngTemplateOutletContext]="{ node: root }" />
+                }
+              </div>
+            </section>
+          }
+        </div>
+
+        <ng-template #treeNode let-node="node">
+          <div class="tree-node">
+            <article
+              class="member-node"
+              [class.root-node]="node.member.memberId === member.memberId"
+              [class.expanded]="isExpanded(node.member.memberId)"
+            >
+              @if (node.member.memberId !== 'WV1000') {
+                <button
+                  class="tree-delete-button"
+                  type="button"
+                  aria-label="Remove {{ node.member.name }}"
+                  title="Remove member"
+                  (click)="removeMember(node.member.memberId, $event)"
+                >×</button>
+              }
+              <div class="member-node-avatar">{{ node.member.name.charAt(0).toUpperCase() }}</div>
+              <div class="member-node-copy">
+                <strong>{{ node.member.name }}</strong>
+                <span>{{ node.member.memberId }}</span>
+              </div>
+              @if (hasChildren(node)) {
+                <button
+                  class="tree-expand-button"
+                  type="button"
+                  [attr.aria-label]="(isExpanded(node.member.memberId) ? 'Collapse' : 'Expand') + ' ' + node.member.name"
+                  [attr.aria-expanded]="isExpanded(node.member.memberId)"
+                  (click)="toggleNode(node.member.memberId); $event.stopPropagation()"
+                >{{ isExpanded(node.member.memberId) ? '−' : '+' }}</button>
+              }
+              <i [class.active]="node.member.status === 'Active'" aria-hidden="true"></i>
+            </article>
+
+            @if (node.children.length > 0 && isExpanded(node.member.memberId)) {
+              <div class="tree-children">
+                @for (child of node.children; track child.member.memberId) {
+                  <ng-container [ngTemplateOutlet]="treeNode" [ngTemplateOutletContext]="{ node: child }" />
+                }
+              </div>
+            }
+          </div>
+        </ng-template>
+      }
+    </main>
+
+    <footer class="member-footer">© 2026 Wellness Vatika. All rights reserved.</footer>
+  </section>
+</div>

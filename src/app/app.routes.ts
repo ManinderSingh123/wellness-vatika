@@ -3,6 +3,12 @@ import { HomePage } from './pages/home/home';
 import { LoginPage } from './pages/login/login';
 import { MemberDashboard } from './pages/member-dashboard/member-dashboard';
 import { CreateAccountPage } from './pages/create-account/create-account';
+import { MemberTree } from './pages/member-tree/member-tree';
+import { MemberShop } from './pages/member-shop/member-shop';
+import { MemberProduct } from './pages/member-product/member-product';
+import { MemberCart } from './pages/member-cart/member-cart';
+import { MemberCheckout } from './pages/member-checkout/member-checkout';
+import { MemberDashboardDetail } from './pages/member-dashboard-detail/member-dashboard-detail';
 import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { AdminShell } from './pages/admin-dashboard/admin-shell';
 import { AdminOrders } from './pages/admin-dashboard/admin-orders';
@@ -19,9 +25,39 @@ export const routes: Routes = [
     title: 'Your garden | Wellness Vatika',
   },
   {
+    path: 'member/dashboard/:section',
+    component: MemberDashboardDetail,
+    title: 'Dashboard details | Wellness Vatika',
+  },
+  {
     path: 'member/register-user',
     component: CreateAccountPage,
     title: 'Register new user | Wellness Vatika',
+  },
+  {
+    path: 'member/tree',
+    component: MemberTree,
+    title: 'Referral tree | Wellness Vatika',
+  },
+  {
+    path: 'member/shop',
+    component: MemberShop,
+    title: 'Shop products | Wellness Vatika',
+  },
+  {
+    path: 'member/shop/:id',
+    component: MemberProduct,
+    title: 'Product details | Wellness Vatika',
+  },
+  {
+    path: 'member/cart',
+    component: MemberCart,
+    title: 'Cart & checkout | Wellness Vatika',
+  },
+  {
+    path: 'member/checkout',
+    component: MemberCheckout,
+    title: 'Checkout | Wellness Vatika',
   },
   {
     path: 'admin',

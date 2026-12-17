@@ -32,7 +32,7 @@
       <h2>Welcome back.</h2>
       <p class="login-intro">Sign in to pick up where you left off.</p>
 
-      <form (submit)="openMemberPreview($event)">
+      <form (submit)="submitLogin($event)">
         <label for="member-id">Member ID or username</label>
         <input id="member-id" name="memberId" autocomplete="username" placeholder="e.g. your member ID" required />
 
@@ -42,12 +42,13 @@
         </div>
         <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
 
-        <button class="sign-in-button" type="submit">Continue to member space <span aria-hidden="true">→</span></button>
+        <p class="login-error" aria-live="polite">{{ loginError() }}</p>
+        <button class="sign-in-button" type="submit" [disabled]="auth.loading()">Continue to member space <span aria-hidden="true">→</span></button>
       </form>
 
       <p class="preview-note" id="preview-note">
         <span aria-hidden="true">ⓘ</span>
-        UI preview only — authentication and password recovery are not connected. Do not enter a real password.
+        Demo credential: <strong>A</strong> / <strong>demo1234</strong>. Data is stored in this browser.
       </p>
       <p class="help-note">New to Wellness Vatika? <a routerLink="/">Explore the public site</a></p>
     </div>
