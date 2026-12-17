@@ -7,7 +7,7 @@
     <header class="admin-page-intro">
       <div>
         <h1>Order Management</h1>
-        <p>Track and manage e-commerce transactions across the network.</p>
+        <p>Mark paid orders Completed to calculate pending sponsor commissions from the configured levels.</p>
       </div>
       <span class="admin-record-count">{{ filteredOrders().length }} orders</span>
     </header>
@@ -28,6 +28,7 @@
         <option>Accepted</option>
         <option>Pending</option>
         <option>Cancelled</option>
+        <option>Completed</option>
       </select>
       <select aria-label="Filter by payment status" [ngModel]="paymentFilter()" (ngModelChange)="paymentFilter.set($event)">
         <option>All Payment Status</option>
@@ -56,7 +57,7 @@
                 <td><strong>{{ order.customerName }}</strong><small>{{ order.memberId }}</small></td>
                 <td class="admin-money-cell">{{ formatCurrency(order.amount) }}</td>
                 <td><span class="admin-status-pill" [class.status-paid]="order.paymentStatus === 'Paid'" [class.status-pending]="order.paymentStatus === 'Pending'">{{ order.paymentStatus }}</span></td>
-                <td><span class="admin-status-pill" [class.status-accepted]="order.status === 'Accepted'" [class.status-pending]="order.status === 'Pending'" [class.status-cancelled]="order.status === 'Cancelled'">{{ order.status }}</span></td>
+                <td><span class="admin-status-pill" [class.status-accepted]="order.status === 'Accepted' || order.status === 'Completed'" [class.status-pending]="order.status === 'Pending'" [class.status-cancelled]="order.status === 'Cancelled'">{{ order.status }}</span></td>
                 <td><button class="admin-outline-button" type="button" (click)="manageOrder(order)">Manage</button></td>
               </tr>
             } @empty {
@@ -66,7 +67,7 @@
         </table>
       </div>
     </section>
-    <p class="admin-preview-disclaimer">Demo orders and customer details are mock data. Changes are temporary and reset on refresh.</p>
+    <p class="admin-preview-disclaimer">Demo orders and customer details are mock data. Commissions are calculated once for each paid Completed order and reset with other preview changes on refresh.</p>
   }
 </div>
 
@@ -86,7 +87,7 @@
       </div>
       <label class="admin-form-field">Order status
         <select [ngModel]="orderStatus()" (ngModelChange)="orderStatus.set($event)">
-          <option>Accepted</option><option>Pending</option><option>Cancelled</option>
+          <option>Accepted</option><option>Pending</option><option>Cancelled</option><option>Completed</option>
         </select>
       </label>
       <label class="admin-form-field">Payment status

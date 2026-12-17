@@ -16,6 +16,11 @@ export class AdminDashboard {
   protected readonly pendingOrderCount = computed(() =>
     this.data.orders().filter((order) => order.status === 'Pending').length,
   );
+  protected readonly pendingActionCount = computed(() =>
+    this.pendingOrderCount() +
+    (this.data.dashboard()?.pendingWithdrawalCount ?? 0) +
+    (this.data.dashboard()?.pendingCommissionCount ?? 0),
+  );
 
   protected selectMetric(metric: DashboardMetric): void {
     this.selectedMetric.set(metric);
@@ -41,6 +46,24 @@ export class AdminDashboard {
       default:
         return dashboard.periodSales;
     }
+  }
+
+  protected getGrowthPercent(dashboard: AdminDashboardData): number | null {
+    switch (this.selectedMetric()) {
+      case 'Joinings':
+        return dashboard.joiningsGrowthPercent;
+      case 'Payouts':
+        return dashboard.payoutGrowthPercent;
+      default:
+        return dashboard.salesGrowthPercent;
+    }
+  }
+
+  protected growthLabel(dashboard: AdminDashboardData): string {
+    const growth = this.getGrowthPercent(dashboard);
+    if (growth === null) return 'No previous-period baseline';
+    const arrow = growth > 0 ? '↗' : growth < 0 ? '↘' : '→';
+    return `${arrow} ${Math.abs(growth)}%`;
   }
 
   protected formatMetricValue(value: number): string {

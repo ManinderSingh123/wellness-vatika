@@ -1,6 +1,9 @@
-export type OrderStatus = 'Accepted' | 'Pending' | 'Cancelled';
+export type OrderStatus = 'Accepted' | 'Pending' | 'Cancelled' | 'Completed';
 export type PaymentStatus = 'Paid' | 'Pending';
 export type ProductStatus = 'Active' | 'Inactive';
+export type MemberStatus = 'Active' | 'Inactive';
+export type PayoutType = 'Commission' | 'Withdrawal';
+export type PayoutStatus = 'Processed' | 'Pending' | 'Rejected';
 
 export interface AdminCategory {
   id: number;
@@ -34,23 +37,67 @@ export interface AdminOrder {
   items: string;
 }
 
+export type CommissionRates = Readonly<Record<number, number>>;
+
+export interface CommissionAward {
+  orderId: string;
+  memberId: string;
+  memberName: string;
+  level: number;
+  ratePercent: number;
+  orderAmount: number;
+  amount: number;
+}
+
+export interface AdminMember {
+  memberId: string;
+  name: string;
+  email: string;
+  joinedAt: string;
+  status: MemberStatus;
+  sponsorId: string | null;
+}
+
+export interface AdminPayout {
+  id: string;
+  memberId: string;
+  memberName: string;
+  type: PayoutType;
+  amount: number;
+  status: PayoutStatus;
+  createdAt: string;
+  processedAt: string | null;
+  orderId?: string;
+  level?: number;
+  ratePercent?: number;
+}
+
 export interface SalesPoint {
   label: string;
   amount: number;
 }
 
 export interface AdminDashboardData {
+  snapshotLabel: string;
+  periodDays: number;
   periodSales: number;
-  periodJoinings: number;
-  periodPayouts: number;
-  salesGrowthPercent: number;
+  previousPeriodSales: number;
+  salesGrowthPercent: number | null;
   totalSales: number;
+  periodJoinings: number;
+  previousPeriodJoinings: number;
+  joiningsGrowthPercent: number | null;
   totalMembers: number;
   newMembersThisWeek: number;
   activeMembers: number;
-  payoutsProcessed: number;
+  periodPayouts: number;
+  previousPeriodPayouts: number;
+  payoutGrowthPercent: number | null;
   payoutTransfers: number;
+  pendingCommissions: number;
+  pendingCommissionCount: number;
   pendingWithdrawals: number;
+  pendingWithdrawalCount: number;
   averageOrderValue: number;
   bestSalesDay: string;
   bestSalesDayTotal: number;
@@ -60,7 +107,11 @@ export interface AdminDashboardData {
 }
 
 export interface AdminMockData {
-  dashboard: AdminDashboardData;
+  snapshotAt: string;
+  periodDays: number;
+  commissionRates: CommissionRates;
+  members: AdminMember[];
+  payouts: AdminPayout[];
   categories: AdminCategory[];
   products: AdminProduct[];
   orders: AdminOrder[];
