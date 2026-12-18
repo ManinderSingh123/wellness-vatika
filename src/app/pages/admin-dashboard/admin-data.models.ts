@@ -25,6 +25,7 @@ export interface AdminProduct {
   status: ProductStatus;
   imageUrl?: string;
   description?: string;
+  bundleProductIds?: number[];
 }
 
 export interface AdminOrder {

@@ -16,6 +16,8 @@ import { MemberMockDataService } from '../../services/member-mock-data.service';
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 const REPORT_TIME_ZONE = 'Asia/Kolkata';
 const CATALOG_STORAGE_KEY = 'wellness-vatika-admin-catalog';
+const CATALOG_SEED_VERSION_KEY = 'wellness-vatika-admin-catalog-version';
+const CATALOG_SEED_VERSION = 'seven-per-category-v1';
 
 @Injectable({ providedIn: 'root' })
 export class AdminMockDataService {
@@ -36,7 +38,15 @@ export class AdminMockDataService {
   readonly dashboard = computed(() => this.calculateDashboard());
 
   constructor() {
-    const storedCatalog = this.readStoredCatalog();
+    const catalogVersionMatches = localStorage.getItem(CATALOG_SEED_VERSION_KEY) === CATALOG_SEED_VERSION;
+    const storedCatalog = catalogVersionMatches ? this.readStoredCatalog() : null;
+    window.addEventListener('storage', (event) => {
+      if (event.storageArea !== localStorage || event.key !== CATALOG_STORAGE_KEY) return;
+      const catalog = this.readStoredCatalog();
+      if (!catalog) return;
+      this.categories.set(catalog.categories);
+      this.products.set(catalog.products);
+    });
     if (storedCatalog) {
       this.categories.set(storedCatalog.categories);
       this.products.set(storedCatalog.products);
@@ -87,14 +97,62 @@ export class AdminMockDataService {
         status: member.status,
       }));
       if (mockAdminMembers.length === 0) return;
+      const memberPurchases = this.memberAuth.purchases();
+      const memberCommissions = this.memberAuth.commissions();
       untracked(() => {
-        this.members.update((adminMembers) => {
-          const mockIds = new Set(mockAdminMembers.map((member) => member.memberId));
-          return [
-            ...adminMembers.filter((member) => !mockIds.has(member.memberId)),
-            ...mockAdminMembers,
-          ];
-        });
+        this.members.set(mockAdminMembers);
+
+        const memberLookup = new Map(mockAccounts.map((member) => [member.memberId, member]));
+        this.orders.set(memberPurchases
+          .filter((purchase) => purchase.status === 'Completed')
+          .map((purchase) => {
+            const member = memberLookup.get(purchase.memberId);
+            return {
+              id: purchase.id,
+              createdAt: purchase.purchasedAt,
+              customerName: member?.name ?? purchase.memberId,
+              memberId: purchase.memberId,
+              email: member?.email ?? '',
+              mobile: '',
+              amount: purchase.amount,
+              paymentStatus: 'Paid' as const,
+              status: 'Completed' as const,
+              items: purchase.items?.join(', ')
+                ?? (this.memberAuth.purchaseItems(purchase.id).join(', ') || 'Member mock purchase'),
+            };
+          }));
+
+        this.payouts.set(memberCommissions.map((commission) => {
+          const member = memberLookup.get(commission.memberId);
+          return {
+            id: commission.id,
+            memberId: commission.memberId,
+            memberName: member?.name ?? commission.memberId,
+            type: 'Commission' as const,
+            amount: commission.amount,
+            status: commission.status === 'Processed' ? 'Processed' as const : 'Pending' as const,
+            createdAt: commission.earnedAt,
+            processedAt: commission.status === 'Processed' ? commission.earnedAt : null,
+            orderId: commission.id,
+            level: commission.level,
+          };
+        }));
+
+        const latestPurchaseTime = memberPurchases.reduce(
+          (latest, purchase) => Math.max(latest, Date.parse(purchase.purchasedAt)),
+          Date.parse(this.snapshotAt() ?? '1970-01-01T00:00:00Z'),
+        );
+        const latestCommissionTime = memberCommissions.reduce(
+          (latest, commission) => Math.max(latest, Date.parse(commission.earnedAt)),
+          Date.parse(this.snapshotAt() ?? '1970-01-01T00:00:00Z'),
+        );
+        const latestTime = Math.max(latestPurchaseTime, latestCommissionTime);
+        if (Number.isFinite(latestTime)) {
+          const latestDate = new Date(latestTime);
+          const endOfLatestDay = new Date(latestDate);
+          endOfLatestDay.setHours(23, 59, 59, 999);
+          this.snapshotAt.set(endOfLatestDay.toISOString());
+        }
       });
     });
   }
@@ -417,6 +475,7 @@ export class AdminMockDataService {
         categories: this.categories(),
         products: this.products(),
       }));
+      localStorage.setItem(CATALOG_SEED_VERSION_KEY, CATALOG_SEED_VERSION);
     } catch (error) {
       console.warn('Catalog changes could not be persisted in browser storage.', error);
     }

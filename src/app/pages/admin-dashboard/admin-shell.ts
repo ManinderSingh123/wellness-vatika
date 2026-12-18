@@ -34,6 +34,9 @@ export class AdminShell {
     if (url.endsWith('/ecommerce/products')) return { section: 'E-Commerce', title: 'Products' };
     if (url.endsWith('/ecommerce/stock')) return { section: 'E-Commerce', title: 'Stock Manager' };
     if (url.endsWith('/ecommerce/categories')) return { section: 'E-Commerce', title: 'Categories' };
+    if (url.endsWith('/users')) return { section: 'Administration', title: 'Users' };
+    if (url.endsWith('/withdrawals')) return { section: 'Administration', title: 'Withdrawal Requests' };
+    if (url.endsWith('/payouts')) return { section: 'Administration', title: 'Payouts' };
     return { section: 'Workspace', title: 'Dashboard' };
   });
 
@@ -43,6 +46,9 @@ export class AdminShell {
     { label: 'Products', path: '/admin/ecommerce/products', section: 'E-Commerce' },
     { label: 'Stock Manager', path: '/admin/ecommerce/stock', section: 'E-Commerce' },
     { label: 'Categories', path: '/admin/ecommerce/categories', section: 'E-Commerce' },
+    { label: 'Users', path: '/admin/users', section: 'Administration' },
+    { label: 'Withdrawal Requests', path: '/admin/withdrawals', section: 'Administration' },
+    { label: 'Payouts', path: '/admin/payouts', section: 'Administration' },
   ];
 
   protected readonly searchResults = computed(() => {

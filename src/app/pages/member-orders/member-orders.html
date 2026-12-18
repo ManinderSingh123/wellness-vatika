@@ -1,0 +1,33 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="My Orders" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar">
+      <button class="member-menu-toggle" type="button" aria-label="Toggle navigation" (click)="setMenuOpen(!menuOpen())">☰</button>
+      <h1>My Orders</h1>
+      @if (auth.currentUser(); as member) { <span class="orders-user">{{ member.name }} · {{ member.memberId }}</span> }
+    </header>
+    <main class="member-content-scroll">
+      <div class="orders-page">
+        <section class="orders-heading"><div><p>MY SHOPPING</p><h2>Ordered products</h2></div><a routerLink="/member/shop">Continue shopping</a></section>
+        <div class="orders-list">
+          @for (purchase of purchases(); track purchase.id) {
+            <article class="order-card">
+              <div class="order-card-top"><div><span>ORDER</span><strong>{{ purchase.id }}</strong></div><span class="order-status">Completed</span></div>
+              <div class="order-card-body">
+                <div class="order-items">
+                  @for (item of items(purchase.id).length ? items(purchase.id) : (purchase.items ?? []); track item) {
+                    <div><i aria-hidden="true">◆</i><span>{{ item }}</span></div>
+                  } @empty { <span>Member mock purchase</span> }
+                </div>
+                <div class="order-total"><span>Total paid</span><strong>{{ formatCurrency(purchase.amount) }}</strong></div>
+              </div>
+              <div class="order-card-bottom"><span>{{ purchase.purchasedAt | date:'dd MMM yyyy, hh:mm a' }}</span><small>Demo payment confirmed</small></div>
+            </article>
+          } @empty {
+            <div class="orders-empty"><strong>No orders yet</strong><p>Your confirmed purchases will appear here.</p><a routerLink="/member/shop">Shop products</a></div>
+          }
+        </div>
+      </div>
+    </main>
+  </section>
+</div>

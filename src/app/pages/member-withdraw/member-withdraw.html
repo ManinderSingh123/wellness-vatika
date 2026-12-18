@@ -1,0 +1,27 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="Withdraw Funds" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar"><button class="member-menu-toggle" type="button" (click)="setMenuOpen(!menuOpen())">☰</button><h1>Withdraw Funds</h1></header>
+    <main class="member-content-scroll">
+      <div class="withdraw-page">
+        <section class="withdraw-request">
+          <div><p>TRANSFER FROM COMMISSION WALLET</p><h2>Request withdrawal</h2></div>
+          <span>Available balance <strong>{{ formatCurrency(balance()) }}</strong></span>
+          <label>Amount<input type="number" [ngModel]="amount()" (ngModelChange)="amount.set($event)" min="1" /></label>
+          <button type="button" (click)="submit()">Submit request</button>
+          <p aria-live="polite">{{ message() }}</p>
+        </section>
+        <section class="withdraw-history">
+          <h2>Withdrawal &amp; payout status</h2>
+          @for (request of requests(); track request.id) {
+            <article>
+              <div><strong>{{ formatCurrency(request.amount) }}</strong><small>{{ request.requestedAt | date:'dd MMM yyyy' }}</small></div>
+              <span [class]="request.status.toLowerCase()">{{ request.status }}</span>
+              <p>{{ request.adminMessage }}</p>
+            </article>
+          } @empty { <p class="withdraw-empty">No withdrawal history found.</p> }
+        </section>
+      </div>
+    </main>
+  </section>
+</div>

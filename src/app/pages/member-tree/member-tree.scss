@@ -3,6 +3,13 @@
   padding: 28px clamp(18px, 3vw, 44px) 36px;
 }
 
+.tree-heading { align-items: center; }
+.tree-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.jump-control { display:flex; gap:6px; }.jump-control input{height:34px;width:150px;border:1px solid #d8ded2;border-radius:8px;padding:0 9px}.jump-control button,.tree-reset{height:34px;border:0;border-radius:8px;background:#668d3d;color:#fff;padding:0 13px;font-weight:800}.tree-reset{background:#eef2e8;color:#58713b}
+.jump-message{min-height:18px;margin:-8px 0 8px;color:#75816d;font-size:10px}
+.tree-view-tabs{display:flex;gap:6px;margin-bottom:12px}.tree-view-tabs button{height:34px;border:1px solid #d8ded2;border-radius:8px;background:#fff;color:#687267;padding:0 13px;font-weight:800}.tree-view-tabs button.active{border-color:#668d3d;background:#668d3d;color:#fff}
+.tree-list{display:grid;gap:8px;padding:18px;border:1px solid #dde3d3;border-radius:16px;background:#f8faf5}.tree-list article{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;padding:10px;border:1px solid #e1e5db;border-radius:10px;background:#fff}.tree-list article.current{border-left:3px solid #668d3d}.tree-list article>span{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#edf4e7;color:#587d35;font-weight:900}.tree-list article div{display:grid}.tree-list article strong{font-size:12px}.tree-list article small{color:#858d80}.tree-list article em{color:#668d3d;font-size:9px;font-style:normal}
+
 .tree-heading {
   display: flex;
   align-items: flex-end;
@@ -25,23 +32,13 @@
 .tree-viewport { width: 100%; overflow: auto; border: 1px solid #dde3d3; border-radius: 18px; background: radial-gradient(circle at 1px 1px, #dfe5d7 1px, transparent 0) 0 0 / 22px 22px, #f8faf5; }
 .tree-canvas { min-width: 760px; min-height: 520px; display: flex; justify-content: center; padding: 38px 30px 52px; }
 .tree-node { display: flex; flex-direction: column; align-items: center; position: relative; }
-.tree-children { display: flex; justify-content: center; gap: 10px; margin-top: 42px; position: relative; }
-.tree-children::before { content: ''; position: absolute; top: -29px; left: 50%; width: 1px; height: 29px; background: #becaaa; }
-.tree-children > .tree-node::before { content: ''; position: absolute; top: -29px; left: 50%; width: 1px; height: 29px; background: #becaaa; }
-.tree-children > .tree-node:not(:only-child)::after { content: ''; position: absolute; top: -29px; height: 1px; background: #becaaa; }
-
-.tree-node > .member-node::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -29px;
-  width: 1px;
-  height: 29px;
-  background: #becaaa;
-}
-.tree-node:last-child > .member-node::after { display: none; }
-.tree-children > .tree-node:has(.member-node)::before { display: block; }
-.tree-canvas > .tree-node > .member-node::after { height: 29px; }
+.tree-children { display:flex; justify-content:center; gap:10px; margin-top:42px; position:relative; }
+.tree-children::before { content:''; position:absolute; top:-21px; left:71px; right:71px; height:1px; background:#becaaa; }
+.tree-children > .tree-node::before { content:''; position:absolute; top:-21px; left:50%; width:1px; height:21px; background:#becaaa; }
+.tree-node > .member-node::after { content:''; position:absolute; left:50%; bottom:-21px; width:1px; height:21px; background:#becaaa; }
+.tree-node:not(:has(.tree-children)) > .member-node::after { display:none; }
+.tree-node:has(.tree-children) > .member-node::after { display:block; }
+.tree-canvas > .tree-node > .member-node::after { height:21px; }
 
 .member-node {
   overflow: visible;

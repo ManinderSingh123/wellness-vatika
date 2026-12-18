@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminOrder, OrderStatus, PaymentStatus } from './admin-data.models';
 import { AdminMockDataService } from './admin-mock-data.service';
+import { MemberMockDataService } from '../../services/member-mock-data.service';
 
 @Component({
   imports: [FormsModule],
@@ -10,6 +11,7 @@ import { AdminMockDataService } from './admin-mock-data.service';
 })
 export class AdminOrders {
   protected readonly data = inject(AdminMockDataService);
+  protected readonly memberData = inject(MemberMockDataService);
   protected readonly searchTerm = signal('');
   protected readonly statusFilter = signal('All Order Status');
   protected readonly paymentFilter = signal('All Payment Status');
@@ -39,6 +41,30 @@ export class AdminOrders {
       currency: 'INR',
       maximumFractionDigits: 2,
     }).format(value);
+  }
+
+  protected commissionBreakdown(order: AdminOrder): string {
+    const buyer = this.memberData.members().find((member) => member.memberId === order.memberId);
+    if (!buyer) return 'No sponsor data';
+    const fullStorePurchase = order.items.toUpperCase().includes('FULL STORE');
+    const rates: Record<number, number> = fullStorePurchase
+      ? { 1: 10 }
+      : { 1: 10, 2: 5, 3: 3, 4: 2, 5: 1 };
+    const membersById = new Map(this.memberData.members().map((member) => [member.memberId, member]));
+    const visited = new Set([buyer.memberId]);
+    const awards: string[] = [];
+    let sponsorId = buyer.sponsorId;
+    const maximumLevel = fullStorePurchase ? 1 : 5;
+    for (let level = 1; sponsorId && level <= maximumLevel; level += 1) {
+      if (visited.has(sponsorId)) break;
+      const sponsor = membersById.get(sponsorId);
+      if (!sponsor) break;
+      visited.add(sponsorId);
+      const amount = Math.round(order.amount * rates[level]) / 100;
+      awards.push(`${sponsor.name} L${level}: ${this.formatCurrency(amount)}`);
+      sponsorId = sponsor.sponsorId;
+    }
+    return awards.length > 0 ? awards.join(' · ') : 'No uplines';
   }
 
   protected formatDate(value: string): string {

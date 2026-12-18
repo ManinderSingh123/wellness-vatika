@@ -1,0 +1,63 @@
+<div class="public-shop-page">
+  <header class="public-shop-header">
+    <a class="public-shop-brand" routerLink="/">Wellness Vatika</a>
+    <nav><a routerLink="/">Home</a><a routerLink="/shop" class="active">Shop</a><a routerLink="/login">Member login</a></nav>
+  </header>
+
+  <main class="public-shop-main">
+    <section class="public-shop-hero">
+      <div><p>WELLNESS VATIKA STORE</p><h1>Explore everyday wellness.</h1><span>Shop without login; sponsor membership is required at checkout.</span></div>
+      <div class="public-sponsor-fields">
+        <label>Sponsor ID *<input [value]="sponsorId()" (input)="sponsorId.set($any($event.target).value)" placeholder="e.g. WV1000" /></label>
+        <label>Name *<input [value]="customerName()" (input)="customerName.set($any($event.target).value)" /></label>
+        <label>Email *<input type="email" [value]="customerEmail()" (input)="customerEmail.set($any($event.target).value)" /></label>
+        <label>Mobile *<input [value]="customerMobile()" (input)="customerMobile.set($any($event.target).value)" /></label>
+      </div>
+    </section>
+
+    <section class="public-category-row">
+      <button type="button" [class.active]="selectedCategoryId() === 'all'" (click)="selectCategory('all')">All Products</button>
+      @for (category of categories(); track category.id) {
+        <button type="button" [class.active]="selectedCategoryId() === category.id" (click)="selectCategory(category.id)">{{ category.name }}</button>
+      }
+    </section>
+
+    <section class="public-shop-toolbar">
+      <label><span>⌕</span><input type="search" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" placeholder="Search products" /></label>
+      <div>Bag <strong>{{ cart.itemCount() }}</strong></div>
+    </section>
+
+    <section class="public-product-grid">
+      @for (product of products(); track product.id) {
+        <article class="public-product-card">
+          <div class="public-product-image">
+            @if (product.imageUrl) { <img [src]="product.imageUrl" [alt]="product.name" /> }
+            @else { <div class="public-product-mark">{{ product.name.charAt(0) }}</div> }
+            @if (product.stock === 0) { <small>Out of stock</small> }
+          </div>
+          <div class="public-product-copy"><span>{{ categoryName(product.categoryId) }}</span><h2>{{ product.name }}</h2><strong>{{ formatCurrency(product.price) }}</strong><button type="button" [disabled]="product.stock === 0" (click)="addToBag(product)">Add to bag</button></div>
+        </article>
+      } @empty { <p class="public-shop-empty">No products found.</p> }
+    </section>
+
+    @if (cart.items().length > 0) {
+      <aside class="public-bag-bar">
+        <div><strong>{{ cart.itemCount() }} item(s)</strong><span>{{ formatCurrency(cart.total()) }}</span></div>
+        <button type="button" (click)="checkout()">Checkout securely</button>
+        <p>{{ checkoutNotice() }}</p>
+      </aside>
+    }
+  </main>
+</div>
+
+@if (qrOpen()) {
+  <div class="public-qr-backdrop" (click)="cancelPayment()">
+    <section class="public-qr-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="public-qr-heading"><div><p>DEMO PAYMENT</p><h2>Scan &amp; pay</h2></div><button type="button" aria-label="Cancel" (click)="cancelPayment()">×</button></div>
+      <p>Dummy QR — no real payment is processed.</p>
+      <div class="public-dummy-qr"><strong>WV</strong></div>
+      <div class="public-qr-amount"><span>Amount</span><strong>{{ formatCurrency(cart.total()) }}</strong></div>
+      <div class="public-qr-actions"><button type="button" (click)="cancelPayment()">Cancel</button><button type="button" (click)="confirmPayment()">Okay</button></div>
+    </section>
+  </div>
+}

@@ -34,13 +34,15 @@ export class MemberSidebar {
     { label: 'Admin Dashboard', icon: '▦', route: '/admin/dashboard' },
     { label: 'Dashboard', icon: '▦', route: '/member/dashboard' },
     { label: 'Register New User', icon: '♙', route: '/member/register-user' },
+    { label: 'Withdraw Funds', icon: '⇧', route: '/member/withdraw' },
+    { label: 'Bank & KYC', icon: '◇', route: '/member/bank-details' },
     {
       label: 'Online Shop',
       icon: '▣',
       children: [
         { label: 'Shop Products', route: '/member/shop' },
         { label: 'Cart & Checkout', route: '/member/cart' },
-        { label: 'My Orders', href: '/member/dashboard#plans' },
+        { label: 'My Orders', route: '/member/orders' },
       ],
     },
     {

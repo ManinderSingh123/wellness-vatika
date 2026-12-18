@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MemberSidebar } from '../../shared/member-sidebar/member-sidebar';
 import { MemberCartService } from '../../services/member-cart.service';
 import { MemberMockDataService } from '../../services/member-mock-data.service';
+import { AdminMockDataService } from '../admin-dashboard/admin-mock-data.service';
 
 @Component({
   imports: [MemberSidebar, RouterLink, FormsModule],
@@ -14,6 +15,7 @@ import { MemberMockDataService } from '../../services/member-mock-data.service';
 export class MemberCheckout {
   protected readonly cart = inject(MemberCartService);
   protected readonly auth = inject(MemberMockDataService);
+  private readonly catalog = inject(AdminMockDataService);
   protected readonly menuOpen = signal(false);
   protected readonly couponCode = signal('');
   protected readonly couponMessage = signal('');
@@ -68,10 +70,15 @@ export class MemberCheckout {
   protected confirmQrPayment(): void {
     const member = this.auth.currentUser();
     if (!member) return;
+    const fullStoreCategory = this.catalog.categories().find((category) => category.slug === 'full-store');
+    const fullStorePurchase = !!fullStoreCategory && this.cart.items().some((line) =>
+      line.product.categoryId === fullStoreCategory.id,
+    );
     this.auth.addCompletedPurchase({
       memberId: member.memberId,
       amount: this.cart.total(),
       items: this.cart.items().map((line) => `${line.product.name} × ${line.quantity}`),
+      commissionScope: fullStorePurchase ? 'FullStore' : 'NetworkLevels',
     });
     this.demoPaymentConfirmed.set(true);
     this.qrPopupOpen.set(false);

@@ -1,0 +1,25 @@
+<div class="admin-page-content">
+  <header class="admin-page-intro"><div><h1>Withdrawal Requests</h1><p>Verify member commission balance and saved bank/KYC details.</p></div></header>
+  <section class="withdraw-admin-list">
+    @for (request of finance.withdrawals(); track request.id) {
+      @if (request.status === 'Pending') {
+        <article>
+          <div class="withdraw-admin-main">
+            <div><span>User</span><strong>{{ memberName(request.memberId) }} · {{ request.memberId }}</strong></div>
+            <div><span>Requested</span><strong>{{ formatCurrency(request.amount) }}</strong></div>
+            <div><span>Available commission</span><strong>{{ formatCurrency(finance.commissionBalance(request.memberId)) }}</strong></div>
+          </div>
+          @if (bank(request.memberId); as details) {
+            <div class="withdraw-bank"><span>Bank: {{ details.bankName }} · {{ details.accountNumber }} · {{ details.ifsc }}</span><span>Mobile: {{ details.mobile }}</span></div>
+          } @else { <p class="withdraw-warning">Bank details have not been saved.</p> }
+          <div class="withdraw-actions">
+            <input [value]="reference()" (input)="reference.set($any($event.target).value)" placeholder="Payout reference" />
+            <input [value]="reason()" (input)="reason.set($any($event.target).value)" placeholder="Decline reason" />
+            <button type="button" class="approve" (click)="approve(request.id)">Approve &amp; Pay</button>
+            <button type="button" class="decline" (click)="decline(request.id)">Decline</button>
+          </div>
+        </article>
+      }
+    } @empty { <p class="withdraw-empty">No withdrawal requests.</p> }
+  </section>
+</div>

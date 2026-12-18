@@ -18,6 +18,65 @@
   font-family: 'Segoe UI', Arial, sans-serif;
 }
 
+/* Wellness light workspace: keep existing layout and components, but use a clean green/white visual system. */
+.admin-app {
+  --admin-bg: #f4f6f1;
+  --admin-sidebar: #ffffff;
+  --admin-panel: #ffffff;
+  --admin-panel-raised: #f9fbf7;
+  --admin-border: #dde4d7;
+  --admin-text: #273027;
+  --admin-muted: #788174;
+  --admin-lime: #78a84b;
+  color: var(--admin-text);
+  background: var(--admin-bg);
+}
+
+.admin-sidebar { border-right-color: #dde4d7; background: #fff; }
+.admin-brand { color: #273027; }
+.admin-brand-mark { color: #fff; background: #668d3d; }
+.admin-brand small, .admin-tenant-card small, .admin-section-label { color: #7e8879; }
+.admin-tenant-card, .admin-admin-profile { border-color: #dde4d7; background: #f8faf6; }
+.admin-nav-link { color: #687267; cursor: pointer; }
+.admin-nav-active { border-color: #cddbbd; background: #edf4e7; color: #587d35; }
+.admin-subnavigation a { color: #687267; }
+.admin-subnavigation a.admin-subnav-active { background: #edf4e7; color: #587d35; }
+.admin-workspace { background: #f4f6f1; }
+.admin-topbar { border-bottom-color: #dde4d7; background: #fff; }
+.admin-page-heading strong { color: #273027; }
+.admin-page-heading span { color: #879082; }
+.admin-member-dashboard-link { border-color: #d3dbc9; color: #587d35; }
+.admin-search { border-color: #d8ded2; background: #fbfcf9; color: #273027; }
+.admin-search input { color: #273027; }
+.admin-topbar-icon { border-color: #d8ded2; background: #fff; color: #687267; }
+
+.admin-welcome h1, .admin-panel-heading h2, .admin-stat-card strong,
+.admin-highlight-copy strong, .admin-pending-order strong { color: #273027; }
+.admin-welcome > div > p:last-child, .admin-panel-heading p,
+.admin-stat-card p, .admin-highlight-copy small, .admin-pending-order small { color: #7c8578; }
+.admin-period-badge { border-color: #d3dbc9; background: #edf4e7; color: #587d35; }
+.admin-panel, .admin-stat-card, .admin-table-panel, .admin-modal-card { border-color: #dde4d7; background: #fff; box-shadow: 0 8px 26px rgba(55,75,45,.06); }
+.admin-chart-tabs { border-color: #d8ded2; background: #f8faf6; color: #687267; }
+.admin-chart-tabs button { color: #687267; }
+.admin-chart-tabs button.admin-chart-tab-active { background: #668d3d; color: #fff; }
+.admin-chart-bar { background: #7fa45a; }
+.admin-chart-summary strong { color: #273027; }
+.admin-trend-badge { background: #edf4e7; color: #587d35; }
+.admin-highlight-item { border-bottom-color: #edf0ea; }
+.admin-highlight-icon { background: #edf4e7; color: #587d35; }
+.admin-stat-icon { background: #edf4e7; color: #587d35; }
+.admin-pending-order { background: #f8faf6; }
+.admin-notification-count { border-color: #d8ded2; color: #687267; }
+.admin-quick-links a { border-color: #dfe4da; color: #3d4938; background: #fff; }
+
+.admin-data-table th { background: #f4f6f1; color: #687267; }
+.admin-data-table td { border-top-color: #edf0ea; color: #4d574b; }
+.admin-data-table td strong { color: #273027; }
+.admin-table-panel, .admin-filter-bar { background: #fff; }
+.admin-filter-bar input, .admin-filter-bar select, .admin-form-field input,
+.admin-form-field select, .admin-form-field textarea { border-color: #d8ded2; background: #fff; color: #273027; }
+.admin-preview-disclaimer { color: #879082; }
+
 .admin-app *,
 .admin-app *::before,
 .admin-app *::after {
@@ -173,6 +232,31 @@
 
 .admin-nav-link:disabled {
   opacity: 0.8;
+}
+
+.admin-back-to-member {
+  color: #aeb99a;
+  text-decoration: none;
+}
+
+.admin-member-dashboard-link {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid #384233;
+  border-radius: 8px;
+  color: #c9d6b2;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-member-dashboard-link:hover,
+.admin-back-to-member:hover {
+  border-color: #596743;
+  color: var(--admin-lime);
 }
 
 .admin-nav-active {
@@ -1351,6 +1435,13 @@
   white-space: nowrap;
 }
 
+.admin-order-commission {
+  max-width: 260px;
+  display: block;
+  white-space: normal;
+  line-height: 1.45;
+}
+
 .admin-money-cell {
   color: #f0f2ed !important;
   font-size: 11px !important;
@@ -1520,6 +1611,17 @@
   color: #e7eae4;
   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
 }
+
+.admin-modal-backdrop { background: rgba(34, 45, 31, 0.38); backdrop-filter: blur(3px); }
+.admin-modal-card { border-color: #dde4d7; background: #fff; color: #273027; box-shadow: 0 24px 70px rgba(38, 55, 31, .22); }
+.admin-modal-heading h2 { color: #273027; }
+.admin-modal-heading p { color: #7c8578; }
+.admin-modal-close { border-color: #d8ded2; background: #f8faf6; color: #687267; }
+.admin-order-details { border-color: #e1e5dc; background: #f8faf6; }
+.admin-order-details span { color: #7c8578; }
+.admin-order-details strong { color: #273027; }
+.admin-form-field { color: #687267; }
+.admin-form-field input, .admin-form-field select, .admin-form-field textarea { border: 1px solid #d8ded2; background: #fff; color: #273027; }
 
 .admin-modal-heading {
   display: flex;
@@ -2086,3 +2188,58 @@
     text-align: left;
   }
 }
+
+/* Final light-theme overrides — placed last so they win over the original dark component rules. */
+.admin-app {
+  --admin-bg: #f4f6f1;
+  --admin-sidebar: #ffffff;
+  --admin-panel: #ffffff;
+  --admin-panel-raised: #f9fbf7;
+  --admin-border: #dde4d7;
+  --admin-text: #273027;
+  --admin-muted: #788174;
+  --admin-lime: #668d3d;
+  color: var(--admin-text);
+  background: var(--admin-bg);
+}
+.admin-sidebar { border-right-color: #dde4d7; background: #fff; }
+.admin-brand, .admin-brand strong { color: #273027; }
+.admin-brand-mark { background: #668d3d; color: #fff; }
+.admin-brand small, .admin-tenant-card small, .admin-section-label, .admin-sidebar-bottom p { color: #7e8879; }
+.admin-tenant-card, .admin-admin-profile { border-color: #dde4d7; background: #f8faf6; }
+.admin-nav-link { color: #687267; cursor: pointer; }
+.admin-nav-active { border-color: #cddbbd; background: #edf4e7; color: #587d35; }
+.admin-subnavigation a { color: #687267; }
+.admin-subnavigation a.admin-subnav-active { border-left-color: #668d3d; background: #edf4e7; color: #587d35; }
+.admin-workspace { background: #f4f6f1; }
+.admin-topbar { border-bottom-color: #dde4d7; background: #fff; }
+.admin-page-heading strong { color: #273027; }
+.admin-page-heading span { color: #879082; }
+.admin-member-dashboard-link { border-color: #d3dbc9; color: #587d35; }
+.admin-search { border-color: #d8ded2; background: #fbfcf9; color: #273027; }
+.admin-search input { color: #273027; }
+.admin-topbar-icon { border-color: #d8ded2; background: #fff; color: #687267; }
+.admin-welcome h1, .admin-panel-heading h2, .admin-stat-card strong,
+.admin-highlight-copy strong, .admin-pending-order strong { color: #273027; }
+.admin-welcome > div > p:last-child, .admin-panel-heading p,
+.admin-stat-card p, .admin-highlight-copy small, .admin-pending-order small { color: #7c8578; }
+.admin-period-badge { border-color: #d3dbc9; background: #edf4e7; color: #587d35; }
+.admin-panel, .admin-stat-card, .admin-table-panel, .admin-modal-card { border-color: #dde4d7; background: #fff; box-shadow: 0 8px 26px rgba(55,75,45,.06); }
+.admin-chart-tabs { border-color: #d8ded2; background: #f8faf6; color: #687267; }
+.admin-chart-tabs button { color: #687267; }
+.admin-chart-tabs button.admin-chart-tab-active { background: #668d3d; color: #fff; }
+.admin-chart-bar { background: #79a654; }
+.admin-chart-summary strong { color: #273027; }
+.admin-trend-badge { background: #edf4e7; color: #587d35; }
+.admin-highlight-item { border-bottom-color: #edf0ea; }
+.admin-highlight-icon, .admin-stat-icon { background: #edf4e7; color: #587d35; }
+.admin-pending-order { background: #f8faf6; }
+.admin-notification-count { border-color: #d8ded2; color: #687267; }
+.admin-quick-links a { border-color: #dfe4da; color: #3d4938; background: #fff; }
+.admin-data-table th { background: #f4f6f1; color: #687267; }
+.admin-data-table td { border-top-color: #edf0ea; color: #4d574b; }
+.admin-data-table td strong { color: #273027; }
+.admin-table-panel, .admin-filter-bar { background: #fff; }
+.admin-filter-bar input, .admin-filter-bar select, .admin-form-field input,
+.admin-form-field select, .admin-form-field textarea { border-color: #d8ded2; background: #fff; color: #273027; }
+.admin-preview-disclaimer { color: #879082; }

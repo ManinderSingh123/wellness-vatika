@@ -20,6 +20,10 @@ export class MemberTree {
   protected readonly auth = inject(MemberMockDataService);
   protected readonly menuOpen = signal(false);
   protected readonly expandedMemberIds = signal<Set<string>>(new Set());
+  protected readonly viewMode = signal<'chart' | 'list'>('chart');
+  protected readonly jumpValue = signal('');
+  protected readonly jumpMessage = signal('');
+  protected readonly focusedMemberId = signal<string | null>(null);
 
   protected readonly tree = computed<TreeNode[]>(() => {
     const current = this.auth.currentUser();
@@ -49,6 +53,75 @@ export class MemberTree {
 
   protected setMenuOpen(isOpen: boolean): void {
     this.menuOpen.set(isOpen);
+  }
+
+  protected setViewMode(mode: 'chart' | 'list'): void {
+    this.viewMode.set(mode);
+  }
+
+  protected jumpToMember(): void {
+    const current = this.auth.currentUser();
+    const identifier = this.jumpValue().trim();
+    if (!current || !identifier) {
+      this.jumpMessage.set('Enter a member ID in your hierarchy.');
+      return;
+    }
+    const member = this.auth.members().find((item) =>
+      item.memberId.toLowerCase() === identifier.toLowerCase() ||
+      item.username.toLowerCase() === identifier.toLowerCase(),
+    );
+    if (!member) {
+      this.jumpMessage.set('Member not found.');
+      return;
+    }
+    if (member.memberId !== current.memberId && !this.isDescendantOf(member.memberId, current.memberId)) {
+      this.jumpMessage.set('Jump allowed only within your hierarchy.');
+      return;
+    }
+    this.focusedMemberId.set(member.memberId);
+    const targetNode = this.buildNode(member.memberId);
+    const expanded = new Set<string>();
+    const expandNode = (node: TreeNode): void => {
+      expanded.add(node.member.memberId);
+      node.children.forEach(expandNode);
+    };
+    expandNode(targetNode);
+    this.expandedMemberIds.set(expanded);
+    this.jumpMessage.set(`Showing hierarchy for ${member.name}.`);
+  }
+
+  protected resetJump(): void {
+    const current = this.auth.currentUser();
+    this.focusedMemberId.set(current?.memberId ?? null);
+    this.jumpValue.set('');
+    this.jumpMessage.set('');
+  }
+
+  protected visibleTree = computed<TreeNode[]>(() => {
+    const current = this.auth.currentUser();
+    if (!current) return [];
+    const rootId = this.focusedMemberId() ?? current.memberId;
+    if (rootId !== current.memberId && !this.isDescendantOf(rootId, current.memberId)) return [this.buildNode(current.memberId)];
+    return [this.buildNode(rootId)];
+  });
+
+  protected flatMembers = computed(() => {
+    const flatten = (nodes: readonly TreeNode[]): MockMemberAccount[] =>
+      nodes.flatMap((node) => [node.member, ...flatten(node.children)]);
+    return flatten(this.visibleTree());
+  });
+
+  private isDescendantOf(memberId: string, ancestorId: string): boolean {
+    const membersById = new Map(this.auth.members().map((member) => [member.memberId, member]));
+    let current = membersById.get(memberId);
+    const visited = new Set<string>();
+    while (current?.sponsorId) {
+      if (current.sponsorId === ancestorId) return true;
+      if (visited.has(current.memberId)) return false;
+      visited.add(current.memberId);
+      current = membersById.get(current.sponsorId);
+    }
+    return false;
   }
 
   protected hasChildren(node: TreeNode): boolean {

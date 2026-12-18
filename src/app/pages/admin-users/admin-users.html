@@ -1,0 +1,35 @@
+<div class="admin-page-content">
+  <header class="admin-page-intro"><div><h1>Users</h1><p>Member profiles and saved bank/KYC details.</p></div></header>
+  <section class="admin-user-layout">
+    <div class="admin-user-list">
+      @for (member of members.members(); track member.memberId) {
+        <button type="button" [class.active]="selectedMemberId() === member.memberId" (click)="selectedMemberId.set(member.memberId)">
+          <span>{{ member.name.charAt(0).toUpperCase() }}</span><div><strong>{{ member.name }}</strong><small>{{ member.memberId }}</small></div>
+        </button>
+      }
+    </div>
+    @if (selectedMember(); as member) {
+      <article class="admin-user-detail">
+        <h2>{{ member.name }}</h2>
+        <div class="admin-user-profile">
+          <p><span>Member ID</span><strong>{{ member.memberId }}</strong></p>
+          <p><span>Username</span><strong>{{ member.username }}</strong></p>
+          <p><span>Email</span><strong>{{ member.email }}</strong></p>
+          <p><span>Commission balance</span><strong>{{ formatCurrency(finance.commissionBalance(member.memberId)) }}</strong></p>
+        </div>
+        @if (finance.bankFor(member.memberId); as bank) {
+          <h3>Bank &amp; KYC</h3>
+          <div class="admin-bank-grid">
+            <p><span>Account holder</span><strong>{{ bank.accountHolder }}</strong></p>
+            <p><span>Bank</span><strong>{{ bank.bankName }}</strong></p>
+            <p><span>Account number</span><strong>{{ bank.accountNumber }}</strong></p>
+            <p><span>IFSC</span><strong>{{ bank.ifsc }}</strong></p>
+            <p><span>Aadhaar</span><strong>{{ bank.aadhaar }}</strong></p>
+            <p><span>Mobile</span><strong>{{ bank.mobile }}</strong></p>
+            <p><span>PAN</span><strong>{{ bank.pan }}</strong></p>
+          </div>
+        } @else { <p class="admin-no-bank">No bank/KYC details saved.</p> }
+      </article>
+    } @else { <article class="admin-user-detail admin-user-empty">Select a user to view details.</article> }
+  </section>
+</div>

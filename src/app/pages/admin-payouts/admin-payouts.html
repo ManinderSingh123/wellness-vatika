@@ -1,0 +1,8 @@
+<div class="admin-page-content">
+  <header class="admin-page-intro"><div><h1>Payouts</h1><p>Approved commission payouts and references.</p></div></header>
+  <section class="payout-list">
+    @for (payout of finance.payouts(); track payout.id) {
+      <article><div><span>User</span><strong>{{ memberName(payout.memberId) }} · {{ payout.memberId }}</strong></div><div><span>Amount</span><strong>{{ formatCurrency(payout.amount) }}</strong></div><div><span>Reference</span><strong>{{ payout.reference }}</strong></div><div><span>Paid</span><strong>{{ payout.paidAt | date:'dd MMM yyyy, hh:mm a' }}</strong></div></article>
+    } @empty { <p>No payouts recorded.</p> }
+  </section>
+</div>

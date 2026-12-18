@@ -20,6 +20,8 @@ export interface MockPurchase {
   amount: number;
   status: 'Completed' | 'Pending' | 'Cancelled';
   purchasedAt: string;
+  items?: string[];
+  commissionScope?: 'NetworkLevels' | 'FullStore';
 }
 
 export interface MockCommission {
@@ -42,7 +44,9 @@ const MEMBERS_STORAGE_KEY = 'wellness-vatika-members';
 const SESSION_STORAGE_KEY = 'wellness-vatika-current-member';
 const SEED_INITIALIZED_STORAGE_KEY = 'wellness-vatika-seed-initialized';
 const CHAIN_SEED_VERSION_KEY = 'wellness-vatika-referral-chain-version';
-const CHAIN_SEED_VERSION = 'a-g-five-level-v1';
+const CHAIN_SEED_VERSION = 'a-g-five-level-full-store-v6';
+const PURCHASES_STORAGE_KEY = 'wellness-vatika-purchases';
+const COMMISSIONS_STORAGE_KEY = 'wellness-vatika-commissions';
 
 @Injectable({ providedIn: 'root' })
 export class MemberMockDataService {
@@ -60,7 +64,8 @@ export class MemberMockDataService {
 
   constructor() {
     const storedMembers = this.readStoredMembers();
-    const storedSession = localStorage.getItem(SESSION_STORAGE_KEY);
+    const storedSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    window.addEventListener('storage', (event) => this.handleStorageEvent(event));
 
     if (storedMembers) {
       if (localStorage.getItem(CHAIN_SEED_VERSION_KEY) !== CHAIN_SEED_VERSION) {
@@ -73,7 +78,13 @@ export class MemberMockDataService {
             );
             const members = [...data.members, ...additionalMembers];
             this.members.set(members);
-            this.loadDashboardData();
+            const purchases = data.purchases ?? [];
+            const commissions = data.commissions ?? [];
+            this.purchases.set(purchases);
+            this.commissions.set(commissions);
+            localStorage.setItem('wellness-vatika-purchases', JSON.stringify(purchases));
+            localStorage.setItem('wellness-vatika-commissions', JSON.stringify(commissions));
+            this.reconcileStoredPurchases();
             this.currentMemberId.set(storedSession);
             localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(members));
             localStorage.setItem(SEED_INITIALIZED_STORAGE_KEY, 'true');
@@ -121,13 +132,13 @@ export class MemberMockDataService {
     if (!member || member.password !== password) return null;
 
     this.currentMemberId.set(member.memberId);
-    localStorage.setItem(SESSION_STORAGE_KEY, member.memberId);
+    sessionStorage.setItem(SESSION_STORAGE_KEY, member.memberId);
     return member;
   }
 
   logout(): void {
     this.currentMemberId.set(null);
-    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
   }
 
   register(input: {
@@ -210,6 +221,8 @@ export class MemberMockDataService {
     memberId: string;
     amount: number;
     items: string[];
+    commissionScope?: 'NetworkLevels' | 'FullStore';
+    sponsorId?: string | null;
   }): MockPurchase {
     const purchase: MockPurchase = {
       id: `PUR-DEMO-${Date.now()}`,
@@ -217,29 +230,34 @@ export class MemberMockDataService {
       amount: input.amount,
       status: 'Completed',
       purchasedAt: new Date().toISOString(),
+      commissionScope: input.commissionScope ?? 'NetworkLevels',
     };
     this.purchases.update((purchases) => [...purchases, purchase]);
     this.persistPurchases();
 
     const itemsKey = `wellness-vatika-purchase-items-${purchase.id}`;
     localStorage.setItem(itemsKey, JSON.stringify(input.items));
-    this.generateSponsorCommissions(purchase);
+    this.generateSponsorCommissions(purchase, input.sponsorId);
     return purchase;
   }
 
-  private generateSponsorCommissions(purchase: MockPurchase): void {
+  private generateSponsorCommissions(purchase: MockPurchase, sponsorOverride?: string | null): void {
     if (purchase.amount < 1000 || purchase.status !== 'Completed') return;
 
-    const rates: Record<number, number> = { 1: 10, 2: 5, 3: 3, 4: 2, 5: 1 };
+    const fullStorePurchase = purchase.commissionScope === 'FullStore';
+    const rates: Record<number, number> = fullStorePurchase
+      ? { 1: 10 }
+      : { 1: 10, 2: 5, 3: 3, 4: 2, 5: 1 };
     const membersById = new Map(this.members().map((member) => [member.memberId, member]));
     const buyer = membersById.get(purchase.memberId);
-    if (!buyer) return;
+    if (!buyer && !sponsorOverride) return;
 
-    const visited = new Set([buyer.memberId]);
+    const visited = new Set([purchase.memberId]);
     const generated: MockCommission[] = [];
-    let sponsorId = buyer.sponsorId;
+    let sponsorId = sponsorOverride ?? buyer?.sponsorId ?? null;
 
-    for (let level = 1; sponsorId && level <= 5; level += 1) {
+    const maximumLevel = fullStorePurchase ? 1 : 5;
+    for (let level = 1; sponsorId && level <= maximumLevel; level += 1) {
       if (visited.has(sponsorId)) break;
       const sponsor = membersById.get(sponsorId);
       if (!sponsor) break;
@@ -279,11 +297,27 @@ export class MemberMockDataService {
   }
 
   private persistPurchases(): void {
-    localStorage.setItem('wellness-vatika-purchases', JSON.stringify(this.purchases()));
+    localStorage.setItem(PURCHASES_STORAGE_KEY, JSON.stringify(this.purchases()));
   }
 
   private persistCommissions(): void {
-    localStorage.setItem('wellness-vatika-commissions', JSON.stringify(this.commissions()));
+    localStorage.setItem(COMMISSIONS_STORAGE_KEY, JSON.stringify(this.commissions()));
+  }
+
+  private handleStorageEvent(event: StorageEvent): void {
+    if (event.storageArea !== localStorage) return;
+    if (event.key === MEMBERS_STORAGE_KEY) {
+      const members = this.readStoredMembers();
+      if (members) this.members.set(members);
+    }
+    if (event.key === PURCHASES_STORAGE_KEY) {
+      const purchases = this.readStoredPurchases();
+      if (purchases) this.purchases.set(purchases);
+    }
+    if (event.key === COMMISSIONS_STORAGE_KEY) {
+      const commissions = this.readStoredCommissions();
+      if (commissions) this.commissions.set(commissions);
+    }
   }
 
   private loadDashboardData(): void {
@@ -304,7 +338,7 @@ export class MemberMockDataService {
   }
 
   private readStoredPurchases(): MockPurchase[] | null {
-    const stored = localStorage.getItem('wellness-vatika-purchases');
+    const stored = localStorage.getItem(PURCHASES_STORAGE_KEY);
     if (!stored) return null;
     try {
       const parsed = JSON.parse(stored) as unknown;
@@ -370,7 +404,7 @@ export class MemberMockDataService {
   }
 
   private readStoredCommissions(): MockCommission[] | null {
-    const stored = localStorage.getItem('wellness-vatika-commissions');
+    const stored = localStorage.getItem(COMMISSIONS_STORAGE_KEY);
     if (!stored) return null;
     try {
       const parsed = JSON.parse(stored) as unknown;

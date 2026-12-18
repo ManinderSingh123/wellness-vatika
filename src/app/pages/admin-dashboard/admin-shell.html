@@ -23,6 +23,19 @@
         <span class="admin-nav-icon" aria-hidden="true">▦</span>
         <span>Dashboard</span>
       </a>
+      <a class="admin-nav-link admin-back-to-member" routerLink="/member/dashboard" (click)="closeMenu()">
+        <span class="admin-nav-icon" aria-hidden="true">←</span>
+        <span>User Dashboard</span>
+      </a>
+      <a class="admin-nav-link" routerLink="/admin/users" routerLinkActive="admin-nav-active" (click)="closeMenu()">
+        <span class="admin-nav-icon" aria-hidden="true">♙</span><span>Users</span>
+      </a>
+      <a class="admin-nav-link" routerLink="/admin/withdrawals" routerLinkActive="admin-nav-active" (click)="closeMenu()">
+        <span class="admin-nav-icon" aria-hidden="true">⇧</span><span>Withdrawal Requests</span>
+      </a>
+      <a class="admin-nav-link" routerLink="/admin/payouts" routerLinkActive="admin-nav-active" (click)="closeMenu()">
+        <span class="admin-nav-icon" aria-hidden="true">₹</span><span>Payouts</span>
+      </a>
 
       <button
         class="admin-nav-link"
@@ -78,6 +91,7 @@
         <strong>{{ pageContext().title }}</strong>
       </div>
       <div class="admin-topbar-actions">
+        <a class="admin-member-dashboard-link" routerLink="/member/dashboard">← Back to User Dashboard</a>
         <div class="admin-quick-search">
           <label class="admin-search">
             <span aria-hidden="true">⌕</span>

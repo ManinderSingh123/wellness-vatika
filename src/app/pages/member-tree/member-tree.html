@@ -31,21 +31,43 @@
               <h2>Referral hierarchy</h2>
               <span>Members appear below their Sponsor ID.</span>
             </div>
-            <a routerLink="/member/dashboard">Back to dashboard</a>
+            <div class="tree-actions">
+              <div class="jump-control">
+                <input [value]="jumpValue()" (input)="jumpValue.set($any($event.target).value)" placeholder="Enter Member ID" />
+                <button type="button" (click)="jumpToMember()">Jump</button>
+              </div>
+              <button type="button" class="tree-reset" (click)="resetJump()">Reset</button>
+              <a routerLink="/member/dashboard">Back to dashboard</a>
+            </div>
           </section>
+          <p class="jump-message" aria-live="polite">{{ jumpMessage() }}</p>
+          <div class="tree-view-tabs">
+            <button type="button" [class.active]="viewMode() === 'chart'" (click)="setViewMode('chart')">Tree View</button>
+            <button type="button" [class.active]="viewMode() === 'list'" (click)="setViewMode('list')">List View</button>
+          </div>
 
           <section class="tree-summary">
             <article><span>Direct referrals</span><strong>{{ directCount() }}</strong></article>
             <article><span>Visible team</span><strong>{{ teamCount() }}</strong></article>
           </section>
 
-          @if (tree().length > 0) {
+          @if (viewMode() === 'chart' && visibleTree().length > 0) {
             <section class="tree-viewport" aria-label="Referral hierarchy">
               <div class="tree-canvas">
-                @for (root of tree(); track root.member.memberId) {
+                @for (root of visibleTree(); track root.member.memberId) {
                   <ng-container [ngTemplateOutlet]="treeNode" [ngTemplateOutletContext]="{ node: root }" />
                 }
               </div>
+            </section>
+          } @else if (viewMode() === 'list') {
+            <section class="tree-list" aria-label="Referral list">
+              @for (item of flatMembers(); track item.memberId) {
+                <article [class.current]="item.memberId === auth.currentUser()?.memberId">
+                  <span>{{ item.name.charAt(0).toUpperCase() }}</span>
+                  <div><strong>{{ item.name }}</strong><small>{{ item.memberId }}</small></div>
+                  <em>{{ item.status }}</em>
+                </article>
+              }
             </section>
           }
         </div>

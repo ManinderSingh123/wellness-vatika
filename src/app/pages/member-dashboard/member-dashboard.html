@@ -82,6 +82,19 @@
             </div>
           </section>
 
+          @if (withdrawalUpdates().length > 0) {
+            <section class="member-payout-updates">
+              <div><p>COMMISSION PAYOUTS</p><h2>Latest withdrawal updates</h2></div>
+              @for (request of withdrawalUpdates(); track request.id) {
+                <article [class]="request.status.toLowerCase()">
+                  <strong>{{ formatCurrency(request.amount) }}</strong>
+                  <span>{{ request.status }}</span>
+                  <p>{{ request.adminMessage }}</p>
+                </article>
+              }
+            </section>
+          }
+
           <section class="member-overview-grid" id="team">
             <article class="member-path-card">
               <h2>Member profile</h2>

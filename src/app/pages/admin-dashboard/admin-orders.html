@@ -47,6 +47,7 @@
               <th>AMOUNT</th>
               <th>PAYMENT</th>
               <th>STATUS</th>
+              <th>COMMISSIONS</th>
               <th>ACTION</th>
             </tr>
           </thead>
@@ -58,10 +59,11 @@
                 <td class="admin-money-cell">{{ formatCurrency(order.amount) }}</td>
                 <td><span class="admin-status-pill" [class.status-paid]="order.paymentStatus === 'Paid'" [class.status-pending]="order.paymentStatus === 'Pending'">{{ order.paymentStatus }}</span></td>
                 <td><span class="admin-status-pill" [class.status-accepted]="order.status === 'Accepted' || order.status === 'Completed'" [class.status-pending]="order.status === 'Pending'" [class.status-cancelled]="order.status === 'Cancelled'">{{ order.status }}</span></td>
+                <td><small class="admin-table-subtext admin-order-commission">{{ commissionBreakdown(order) }}</small></td>
                 <td><button class="admin-outline-button" type="button" (click)="manageOrder(order)">Manage</button></td>
               </tr>
             } @empty {
-              <tr><td class="admin-table-empty" colspan="6">No orders match your search and filters.</td></tr>
+              <tr><td class="admin-table-empty" colspan="7">No orders match your search and filters.</td></tr>
             }
           </tbody>
         </table>
@@ -84,6 +86,7 @@
         <div><span>Mobile</span><strong>{{ order.mobile }}</strong></div>
         <div><span>Amount</span><strong>{{ formatCurrency(order.amount) }}</strong></div>
         <div class="order-detail-items"><span>Items</span><strong>{{ order.items }}</strong></div>
+        <div class="order-detail-items"><span>Commission breakdown</span><strong>{{ commissionBreakdown(order) }}</strong></div>
       </div>
       <label class="admin-form-field">Order status
         <select [ngModel]="orderStatus()" (ngModelChange)="orderStatus.set($event)">

@@ -2,6 +2,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MemberSidebar } from '../../shared/member-sidebar/member-sidebar';
 import { MemberMockDataService } from '../../services/member-mock-data.service';
+import { FinanceMockService } from '../../services/finance-mock.service';
 
 @Component({
   imports: [MemberSidebar, RouterLink],
@@ -11,6 +12,7 @@ import { MemberMockDataService } from '../../services/member-mock-data.service';
 export class MemberDashboard {
   private readonly router = inject(Router);
   protected readonly auth = inject(MemberMockDataService);
+  protected readonly finance = inject(FinanceMockService);
   protected readonly menuOpen = signal(false);
   protected readonly profileOpen = signal(false);
   protected readonly copyMessage = signal('');
@@ -85,5 +87,14 @@ export class MemberDashboard {
     } catch {
       this.copyMessage.set('Clipboard access is unavailable. Select the link to copy it manually.');
     }
+  }
+
+  protected withdrawalUpdates() {
+    const memberId = this.auth.currentUser()?.memberId;
+    return memberId
+      ? this.finance.withdrawals()
+        .filter((request) => request.memberId === memberId)
+        .slice(0, 3)
+      : [];
   }
 }

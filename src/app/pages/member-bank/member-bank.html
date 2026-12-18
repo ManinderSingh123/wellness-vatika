@@ -1,0 +1,24 @@
+<div class="member-app">
+  <app-member-sidebar activeLabel="Bank & KYC" [menuOpen]="menuOpen()" (menuOpenChange)="setMenuOpen($event)" />
+  <section class="member-workspace">
+    <header class="member-topbar"><button class="member-menu-toggle" type="button" (click)="setMenuOpen(!menuOpen())">☰</button><h1>Bank &amp; KYC</h1></header>
+    <main class="member-content-scroll">
+      <div class="bank-page">
+        <section class="bank-heading"><div><p>PAYMENT DETAILS</p><h2>Bank &amp; verification profile</h2></div></section>
+        <form class="bank-card" (ngSubmit)="save()">
+          <div class="bank-grid">
+            <label>Account holder<input [(ngModel)]="form.accountHolder" name="accountHolder" /></label>
+            <label>Bank name<input [(ngModel)]="form.bankName" name="bankName" /></label>
+            <label>Account number<input [(ngModel)]="form.accountNumber" name="accountNumber" /></label>
+            <label>IFSC<input [(ngModel)]="form.ifsc" name="ifsc" /></label>
+            <label>Aadhaar number<input [(ngModel)]="form.aadhaar" name="aadhaar" /></label>
+            <label>Mobile<input [(ngModel)]="form.mobile" name="mobile" /></label>
+            <label>PAN<input [(ngModel)]="form.pan" name="pan" /></label>
+          </div>
+          <p aria-live="polite">{{ message() }}</p>
+          <button type="submit">Save details</button>
+        </form>
+      </div>
+    </main>
+  </section>
+</div>
